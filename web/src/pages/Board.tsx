@@ -169,6 +169,19 @@ export function Board() {
   const feed = useArrivals(stop, live);
   const now = useNow(1000);
 
+  // The Board link in the nav has no stop in it: reopen the last one picked this session.
+  useEffect(() => {
+    try {
+      if (stop) sessionStorage.setItem("bunchwatch-stop", stop);
+      else {
+        const last = sessionStorage.getItem("bunchwatch-stop");
+        if (last) setParams({ stop: last }, { replace: true });
+      }
+    } catch {
+      /* storage can be blocked; the board then just starts empty */
+    }
+  }, [stop, setParams]);
+
   const pick = (code: string) => {
     setOpen(null);
     setParams({ stop: code });
@@ -247,7 +260,7 @@ export function Board() {
       )}
 
       <Dialog open={open != null} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-w-[min(600px,calc(100%-2rem))] border-[var(--card-border)]">
+        <DialogContent className="max-w-[min(680px,calc(100%-2rem))] sm:max-w-[680px] border-[var(--card-border)]">
           <DialogHeader>
             <DialogTitle className="font-display text-3xl tracking-[.02em]">Service {open}: the pair</DialogTitle>
             <DialogDescription>Both buses closing on {data?.stop.name}.</DialogDescription>

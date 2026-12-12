@@ -73,7 +73,7 @@ function RunView({ run }: { run: FieldRun }) {
         <h2 className="hp-heading">{run.label}</h2>
         {run.pending && (
           <span className="hp-chip" data-on="true" data-testid="run-pending">
-            Running
+            {run.key.startsWith("placeholder") ? "Not started yet" : "Running"}
           </span>
         )}
         {run.window && <span className="font-mono text-xs text-muted">{run.window}</span>}

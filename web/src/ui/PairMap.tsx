@@ -3,8 +3,8 @@ import { etaNow, LOAD_LABEL, mmss } from "@/lib/arrivals";
 
 /** A small flat map around the stop in metres: SVG, so the demo never waits on map tiles. */
 const W = 520;
-const H = 320;
-const R_PX = 120; // the outer ring, in px
+const H = 300;
+const R_PX = 115; // the outer ring, in px
 
 function project(stop: Stop, lat: number, lon: number) {
   const x = (lon - stop.lon) * 111_320 * Math.cos((stop.lat * Math.PI) / 180);
@@ -35,8 +35,8 @@ export function PairMap({ stop, service, fetchedAt, now }: { stop: Stop; service
     const k = Math.min(1, ratio(bus));
     return { ...p, x: p.x * k, y: p.y * k, m0: Math.hypot(p.x, p.y) };
   });
-  const far = Math.max(250, ...pts.map((p) => (p ? p.m0 : 0)));
-  const radiusM = far * 1.15;
+  const far = Math.max(150, ...pts.map((p) => (p ? p.m0 : 0)));
+  const radiusM = far * 1.25;
   const pxPerM = R_PX / radiusM;
   const cx = W / 2;
   const cy = H / 2;
@@ -56,7 +56,7 @@ export function PairMap({ stop, service, fetchedAt, now }: { stop: Stop; service
         ))}
         <line x1={cx} x2={cx} y1={cy - R_PX - 10} y2={cy + R_PX + 10} stroke="var(--card-border)" />
         <line x1={cx - R_PX - 10} x2={cx + R_PX + 10} y1={cy} y2={cy} stroke="var(--card-border)" />
-        <text x={W - 24} y="28" textAnchor="middle" className="fill-muted font-mono text-[11px] font-semibold">N</text>
+        <text x={W - 24} y="28" textAnchor="middle" className="fill-muted font-mono text-[14px] font-semibold">N</text>
         <path d={`M${W - 24} 36 l-5 12 h10Z`} fill="var(--text-muted)" />
 
         {pts.map((p, i) =>
@@ -68,8 +68,8 @@ export function PairMap({ stop, service, fetchedAt, now }: { stop: Stop; service
         <g>
           <circle cx={cx} cy={cy} r="9" fill="var(--accent)" />
           <circle cx={cx} cy={cy} r="15" fill="none" stroke="var(--accent)" strokeOpacity=".5" />
-          <text x={cx} y={cy + 32} textAnchor="middle" className="fill-ink text-[12px] font-bold">{stop.name}</text>
-          <text x={cx} y={cy + 46} textAnchor="middle" className="fill-muted font-mono text-[10px]">{stop.code}</text>
+          <text x={cx} y={cy + 34} textAnchor="middle" className="fill-ink text-[15px] font-bold">{stop.name}</text>
+          <text x={cx} y={cy + 51} textAnchor="middle" className="fill-muted font-mono text-[12px]">{stop.code}</text>
         </g>
 
         {pts.map((p, i) => {
@@ -79,20 +79,20 @@ export function PairMap({ stop, service, fetchedAt, now }: { stop: Stop; service
           const tone = TONE[loads[i] ?? ""] ?? "var(--abstain)";
           return (
             <g key={i} data-testid={`pair-bus-${i + 1}`}>
-              <circle cx={x} cy={y} r="11" fill={tone} stroke="var(--text)" strokeWidth="2" />
-              <text x={x} y={y + 4} textAnchor="middle" className="font-mono text-[11px] font-bold" fill="#fff">{i + 1}</text>
-              <text x={x + 16} y={y + 4} className="fill-ink text-[11px] font-semibold">
+              <circle cx={x} cy={y} r="13" fill={tone} stroke="var(--text)" strokeWidth="2" />
+              <text x={x} y={y + 5} textAnchor="middle" className="font-mono text-[14px] font-bold" fill="#fff">{i + 1}</text>
+              <text x={x + 19} y={y + (i === 0 ? -9 : 20)} className="fill-ink text-[14px] font-semibold">
                 {i === 0 ? "First" : "Second"} · {mmss(i === 0 ? e1 : e2)}
               </text>
             </g>
           );
         })}
 
-        <g transform={`translate(24 ${H - 26})`}>
+        <g transform={`translate(24 ${H - 24})`}>
           <line x1="0" x2={scaleM * pxPerM} y1="0" y2="0" stroke="var(--text)" strokeWidth="2" />
           <line x1="0" x2="0" y1="-4" y2="4" stroke="var(--text)" strokeWidth="2" />
           <line x1={scaleM * pxPerM} x2={scaleM * pxPerM} y1="-4" y2="4" stroke="var(--text)" strokeWidth="2" />
-          <text x={(scaleM * pxPerM) / 2} y="-8" textAnchor="middle" className="fill-ink font-mono text-[10px]">
+          <text x={(scaleM * pxPerM) / 2} y="-8" textAnchor="middle" className="fill-ink font-mono text-[12px]">
             {scaleM >= 1000 ? `${scaleM / 1000} km` : `${scaleM} m`}
           </text>
         </g>
