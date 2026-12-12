@@ -30,3 +30,10 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 | 13 | Crowd bars behind each ETA | DeepSeek | 1 | 5 | 4 | 10 | not worth it (crowd chips already there) |
 | 14 | Nearby stop escape: "All full? A stop 350 m away has seats" | DeepSeek | 2 | 2 | 3 | 7 | todo |
 | 15 | Pinned proof moments: links that open a stop at a set replay time | DeepSeek | 3 | 3 | 4 | 10 | merged into 3 and 5 |
+| 16 | Named replay moments picker | Big Pickle | - | - | - | - | landed as 5 |
+| 17 | Why-wait comparison inside the amber card: both buses side by side | Big Pickle | 2 | 4 | 4 | 10 | todo (the pair map shows it) |
+| 18 | "Board this" tag on the recommended bus | Big Pickle | - | - | - | - | landed as 4 |
+| 19 | Quick picks for the ten field-test stops | Big Pickle | 2 | 5 | 4 | 11 | todo |
+| 20 | "12 services, 1 bunching now" line above the board | Big Pickle | 2 | 5 | 5 | 12 | todo (small; a judge sees it but it adds little) |
+| 21 | Freshness indicator: "updated 12 s ago" | Big Pickle | 2 | 4 | 5 | 11 | merged into 10 |
+| 22 | Bunches spotted this session counter | Big Pickle | 1 | 4 | 3 | 8 | not worth it |
