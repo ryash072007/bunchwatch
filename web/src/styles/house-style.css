@@ -1,0 +1,217 @@
+/* HackPilot house style as a Tailwind v4 preset. See ../HOUSE-STYLE.md.
+
+   Usage, in the app's main CSS:
+     @import "tailwindcss";
+     @import "<path>/design/tokens.css";
+     @import "<path>/design/tailwind/house-style.css";
+
+   tokens.css stays the single source of values. The @theme block below is
+   `inline reference`: it maps tokens to utilities (bg-card, text-muted,
+   font-display, rounded-card, ...) without redefining any variable, so
+   switching data-time or data-scene on <html> restyles everything. */
+
+@custom-variant dusk (&:where([data-time="dusk"], [data-time="dusk"] *));
+
+@theme inline reference {
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+  --font-mono: var(--font-mono);
+  --font-sans: var(--font-ui);
+
+  --color-sky-top: var(--sky-top);
+  --color-sky-mid: var(--sky-mid);
+  --color-haze: var(--haze);
+  --color-horizon: var(--horizon);
+  --color-r0: var(--r0);
+  --color-r1: var(--r1);
+  --color-r2: var(--r2);
+  --color-r3: var(--r3);
+  --color-glow: var(--glow);
+  --color-accent: var(--accent);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-card: var(--card-bg);
+  --color-line: var(--card-border);
+  --color-primary: var(--btn-primary-bg);
+  --color-on-primary: var(--btn-primary-text);
+  --color-live: var(--live);
+  --color-safe: var(--safe);
+  --color-elevated: var(--elevated);
+  --color-critical: var(--critical);
+  --color-abstain: var(--abstain);
+
+  --radius-card: var(--radius-card);
+  --radius-btn: var(--radius-btn);
+  --blur-glass: var(--blur-glass);
+  --shadow-card: var(--card-shadow);
+}
+
+@layer base {
+  html {
+    background: var(--sky-top);
+    color: var(--text);
+    font: 400 15px/1.45 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  /* type */
+  .hp-hero {
+    font: 700 var(--hero-size) / .9 var(--font-display);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--hero-text);
+    text-shadow: var(--hero-shadow);
+  }
+  .hp-heading {
+    font: 700 34px / 1 var(--font-display);
+    letter-spacing: .02em;
+  }
+  .hp-subtitle {
+    font: 600 12px / 1.4 var(--font-ui);
+    letter-spacing: var(--subtitle-tracking);
+    text-transform: uppercase;
+    color: var(--subtitle);
+  }
+  .hp-label {
+    font: 700 11px / 1.3 var(--font-ui);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .hp-stat {
+    font: 700 36px / 1.05 var(--font-display);
+    letter-spacing: .02em;
+    color: var(--hero-text);
+  }
+  :where([data-time="dusk"]) .hp-stat { color: var(--text); }
+
+  /* surfaces */
+  .hp-card {
+    border-radius: var(--radius-card);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+
+  /* controls */
+  .hp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-btn);
+    padding: 9px 18px;
+    font: 700 14px / 1.2 var(--font-ui);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: filter .15s, transform .15s;
+  }
+  .hp-btn:hover { filter: brightness(1.08); }
+  .hp-btn:active { transform: translateY(1px); }
+  .hp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hp-btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+  .hp-btn-ghost { background: var(--ghost-bg); border-color: var(--ghost-border); color: var(--text); }
+
+  .hp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--ghost-border);
+    padding: 2px 10px;
+    font: 600 12px / 1.5 var(--font-ui);
+    color: var(--text-muted);
+  }
+  .hp-chip[data-on="true"] {
+    background: color-mix(in oklab, var(--accent) 18%, transparent);
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    color: var(--text);
+  }
+
+  /* status pills: calm, never neon */
+  .hp-status {
+    --c: var(--abstain);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: var(--radius-pill);
+    padding: 1px 9px;
+    font: 600 11px / 1.6 var(--font-ui);
+    background: color-mix(in oklab, var(--c) 22%, transparent);
+    color: color-mix(in oklab, var(--c) 55%, var(--text));
+    border: 1px solid color-mix(in oklab, var(--c) 40%, transparent);
+  }
+  .hp-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .hp-status[data-status="safe"] { --c: var(--safe); }
+  .hp-status[data-status="elevated"] { --c: var(--elevated); }
+  .hp-status[data-status="critical"] { --c: var(--critical); }
+
+  .hp-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: 600 12px / 1 var(--font-mono);
+    color: var(--text);
+  }
+  .hp-live::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 calc(8px * var(--stars)) var(--live);
+  }
+
+  /* scene */
+  .hp-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .hp-scene-sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--haze) 80%, var(--horizon) 100%);
+  }
+  .hp-scene-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 22%;
+    width: 120%;
+    height: 70%;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) var(--glow-strength), transparent), transparent 70%);
+  }
+  .hp-scene-stars {
+    position: absolute;
+    inset: 0 0 45% 0;
+    opacity: var(--stars);
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, #fff9, transparent), radial-gradient(1px 1px at 28% 32%, #fff7, transparent),
+      radial-gradient(1.5px 1.5px at 44% 12%, #fffc, transparent), radial-gradient(1px 1px at 61% 26%, #fff8, transparent),
+      radial-gradient(1px 1px at 73% 9%, #fff9, transparent), radial-gradient(1.5px 1.5px at 86% 30%, #fffb, transparent),
+      radial-gradient(1px 1px at 92% 14%, #fff7, transparent), radial-gradient(1px 1px at 6% 40%, #fff6, transparent),
+      radial-gradient(1px 1px at 52% 44%, #fff6, transparent), radial-gradient(1px 1px at 36% 6%, #fff8, transparent);
+  }
+  .hp-scene-layers { position: absolute; left: 0; right: 0; bottom: 0; }
+  .hp-scene-layers svg {
+    position: absolute;
+    bottom: 0;
+    left: -3%;
+    width: 106%;
+    animation: hp-parallax var(--d, 60s) ease-in-out infinite alternate;
+  }
+  .hp-scene-layers svg:nth-child(even) { animation-direction: alternate-reverse; }
+}
+
+@keyframes hp-parallax { to { transform: translateX(2.5%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-scene-layers svg { animation: none; }
+}

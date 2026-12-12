@@ -1,0 +1,76 @@
+import type { ReactNode } from "react";
+import { NavLink } from "react-router-dom";
+import { config } from "@/config";
+import { Scene } from "@/scene/Scene";
+import { ThemeToggle } from "@/ui/ThemeToggle";
+
+export const NAV = [
+  { to: "/", label: "Home", testid: "nav-home" },
+  { to: "/dashboard", label: "Dashboard", testid: "nav-dashboard" },
+  { to: "/chat", label: "Chat", testid: "nav-chat" },
+  { to: "/upload", label: "Upload", testid: "nav-upload" },
+];
+
+/** The name and the nav links, shared by every screen. */
+export function Header({ className = "" }: { className?: string }) {
+  return (
+    <header className={`relative z-10 flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-8 ${className}`}>
+      <NavLink to="/" data-testid="brand" className="font-display text-2xl font-bold tracking-[.06em]">
+        {config.name}
+      </NavLink>
+      <nav className="flex gap-4 text-sm font-semibold sm:gap-5" aria-label="Main">
+        {NAV.slice(1).map((l) => (
+          <NavLink
+            key={l.to}
+            to={l.to}
+            data-testid={l.testid}
+            className={({ isActive }) => (isActive ? "text-ink" : "text-muted hover:text-ink")}
+          >
+            {l.label}
+          </NavLink>
+        ))}
+      </nav>
+      <span className="hp-live ml-auto hidden sm:inline-flex" data-testid="live-label">
+        {config.live}
+      </span>
+      <ThemeToggle />
+    </header>
+  );
+}
+
+/** App screen frame: nav on top, the scene as a strip along the bottom, content in between. */
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative min-h-screen overflow-hidden text-ink">
+      <Scene motif={config.motif} variant="strip" />
+      <Header />
+      <main className="relative z-10 mx-auto max-w-[1240px] px-4 pb-48 sm:px-8">{children}</main>
+    </div>
+  );
+}
+
+export function Card({
+  className = "",
+  children,
+  testid,
+}: {
+  className?: string;
+  children: ReactNode;
+  testid?: string;
+}) {
+  return (
+    <section className={`hp-card p-4 ${className}`} data-testid={testid}>
+      {children}
+    </section>
+  );
+}
+
+export type Status = "safe" | "elevated" | "critical" | "abstain";
+
+export function StatusPill({ status, children }: { status: Status; children: ReactNode }) {
+  return (
+    <span className="hp-status" data-status={status}>
+      {children}
+    </span>
+  );
+}

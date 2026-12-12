@@ -1,0 +1,118 @@
+/* HackPilot house style tokens. See HOUSE-STYLE.md.
+   Night is the default. Add data-time="dusk" to <html> for the light mode.
+   Pick a palette with data-scene="night|ocean|forest|ember|gold" on <html>. */
+
+:root {
+  /* type */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-ui: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --hero-size: clamp(56px, 10vw, 150px);
+  --subtitle-tracking: .42em;
+
+  /* shape and motion */
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-pill: 999px;
+  --blur-glass: 10px;
+  --par-slow: 140s;
+  --par-fast: 20s;
+
+  /* status (calm, never neon) */
+  --safe: #2f7a68;
+  --elevated: #c77a12;
+  --critical: #b0302a;
+  --abstain: #5b5f8f;
+
+  /* night (default) */
+  color-scheme: dark;
+  --sky-top: #070a18;
+  --sky-mid: #141a38;
+  --haze: #2b2547;
+  --horizon: #4a2f45;
+  --r0: #2a2a4a;
+  --r1: #1c1c36;
+  --r2: #121226;
+  --r3: #090914;
+  --glow: #ffb37a;
+  --text: #f3ece4;
+  --text-muted: #b9b0c9;
+  --card-bg: rgba(18, 18, 38, .72);
+  --card-border: rgba(255, 255, 255, .11);
+  --card-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  --btn-primary-bg: var(--glow);
+  --btn-primary-text: #1a1020;
+  --live: #5fd3a8;
+  --hero-text: #fff4ea;
+  --hero-shadow: 0 0 40px color-mix(in oklab, var(--glow) 35%, transparent);
+  --subtitle: var(--glow);
+  --glow-strength: 25%;
+  --ghost-bg: rgba(255, 255, 255, .06);
+  --ghost-border: rgba(255, 255, 255, .19);
+  --stars: 1;
+  --accent: var(--glow); /* lines, bars, active chips: readable on cards */
+}
+
+/* palettes per project (night) */
+:root[data-scene="ocean"] {
+  --sky-top: #03141a; --sky-mid: #06303a; --haze: #0b4a52; --horizon: #12636a;
+  --r0: #0d5a60; --r1: #0a4a50; --r2: #083f46; --r3: #042a30;
+  --glow: #3ef0b4; --text: #eafaf6; --text-muted: #b5d9d2;
+  --card-bg: rgba(4, 32, 38, .72); --card-border: rgba(62, 240, 180, .19);
+  --btn-primary-text: #03231b; --live: #3ef0b4;
+}
+:root[data-scene="forest"] {
+  --sky-top: #070b06; --sky-mid: #121c0e; --haze: #24361d; --horizon: #3a4a22;
+  --r0: #2a3a20; --r1: #1d2a16; --r2: #131c0e; --r3: #0a1007;
+  --glow: #b8e06a; --text: #f1f6e6; --text-muted: #c2cfb0;
+  --card-bg: rgba(16, 24, 12, .72); --card-border: rgba(184, 224, 106, .18);
+  --btn-primary-text: #17210a; --live: #b8e06a;
+}
+:root[data-scene="ember"] {
+  --sky-top: #0c0608; --sky-mid: #1f0d12; --haze: #3a1820; --horizon: #5a2228;
+  --r0: #3a1c24; --r1: #2a141a; --r2: #1c0d12; --r3: #100709;
+  --glow: #ff6b6b; --text: #fbeeee; --text-muted: #d6b8bb;
+  --card-bg: rgba(30, 12, 16, .72); --card-border: rgba(255, 107, 107, .18);
+  --btn-primary-text: #2a0a0c; --live: #5fd3a8;
+}
+:root[data-scene="gold"] {
+  --sky-top: #07070d; --sky-mid: #12111e; --haze: #1c1a2e; --horizon: #3a3020;
+  --r0: #26243a; --r1: #1b1a2b; --r2: #12111e; --r3: #0a0a12;
+  --glow: #f5c451; --text: #f6f2e6; --text-muted: #c4bfae;
+  --card-bg: rgba(18, 17, 30, .72); --card-border: rgba(245, 196, 81, .18);
+  --btn-primary-text: #221a05; --live: #5fd3a8;
+}
+
+/* dusk: the light mode (og.ryash.dev). Scene palettes for dusk get added per project when needed. */
+:root[data-time="dusk"] {
+  color-scheme: light;
+  --sky-top: #efc3a8;
+  --sky-mid: #f4d3bc;
+  --haze: #f8e4cf;
+  --horizon: #f8e4cf;
+  --r0: #ddb096;
+  --r1: #c08d78;
+  --r2: #93614f;
+  --r3: #5a3a33;
+  --glow: #ffeed6;
+  --text: #5a3a33;
+  --text-muted: #7a5a50;
+  --card-bg: #fff8f1;
+  --card-border: #ddb096;
+  --card-shadow: 0 6px 22px rgba(90, 58, 51, .3);
+  --btn-primary-bg: #5a3a33;
+  --btn-primary-text: #fff8f1;
+  --live: #2f7a68;
+  --hero-text: #fff;
+  --hero-shadow: 0 2px 0 rgba(90, 58, 51, .18), 0 6px 30px rgba(147, 97, 79, .35);
+  --subtitle: var(--text-muted);
+  --glow-strength: 95%;
+  --ghost-bg: var(--card-bg);
+  --ghost-border: var(--r1);
+  --stars: 0;
+  --accent: #93614f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --par-slow: 0s; --par-fast: 0s; }
+}
