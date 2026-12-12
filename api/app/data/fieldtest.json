@@ -30,7 +30,54 @@
           "cause": "They came more than 5 min apart",
           "count": 20
         }
-      ]
+      ],
+      "where": {
+        "total": 316,
+        "services": [
+          {
+            "name": "190",
+            "count": 153
+          },
+          {
+            "name": "174",
+            "count": 44
+          },
+          {
+            "name": "7",
+            "count": 42
+          },
+          {
+            "name": "16",
+            "count": 22
+          },
+          {
+            "name": "36",
+            "count": 15
+          }
+        ],
+        "stops": [
+          {
+            "name": "Somerset Stn",
+            "count": 48
+          },
+          {
+            "name": "Dhoby Ghaut Stn Exit B",
+            "count": 47
+          },
+          {
+            "name": "Winsland Hse",
+            "count": 47
+          },
+          {
+            "name": "YMCA",
+            "count": 38
+          },
+          {
+            "name": "Dhoby Ghaut Stn",
+            "count": 31
+          }
+        ]
+      }
     },
     {
       "key": "run2",

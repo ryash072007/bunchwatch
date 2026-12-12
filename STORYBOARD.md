@@ -38,7 +38,7 @@ measured; until the runs are checked they stay `TODO`.
 
 ## Shot 5: First test
 - Does: opens the Field test page
-- Shows: the first run: stops, hours, warnings flagged, how many really arrived together, the main reason the rest were wrong, and a link that replays one wrong warning on the board
+- Shows: the first run: stops, hours, warnings flagged, how many really arrived together, the main reason the rest were wrong, a link that replays one wrong warning on the board, and where the buses bunched (by service and by stop)
 - Says: TODO: what the first run found, in one or two sentences, with one measured number each.
 
 ## Shot 6: What changed

@@ -117,6 +117,7 @@ test.describe("Demo", () => {
     await expect(page.getByTestId("metric-stops")).toBeVisible();
     await expect(page.getByTestId("causes")).toBeVisible();
     await expect(page.getByTestId("wrong-example")).toBeVisible();
+    await expect(page.getByTestId("where")).toContainText("Where the buses bunched");
   });
 
   shot(6, "What changed", async () => {

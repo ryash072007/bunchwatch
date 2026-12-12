@@ -76,6 +76,39 @@ function Causes({ run }: { run: FieldRun }) {
   );
 }
 
+function Where({ where }: { where: NonNullable<FieldRun["where"]> }) {
+  const list = (title: string, rows: { name: string; count: number }[], testid: string) => (
+    <div>
+      <h4 className="text-sm font-semibold">{title}</h4>
+      <ol className="mt-2 grid gap-1.5" data-testid={testid}>
+        {rows.map((r) => (
+          <li key={r.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 text-sm">
+            <span>{r.name}</span>
+            <span className="font-mono">{r.count}</span>
+            <span className="col-span-2 h-1.5 rounded-full bg-[var(--ghost-bg)]">
+              <span className="block h-1.5 rounded-full bg-[var(--elevated)]" style={{ width: `${(r.count / where.total) * 100}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+  const top = where.services[0];
+  return (
+    <Card testid="where">
+      <h3 className="hp-label">Where the buses bunched</h3>
+      <p className="mt-2 text-[15px]">
+        {where.total} pairs of buses arrived within 2 minutes of each other.
+        {top && ` Service ${top.name} alone made ${top.count} of them.`}
+      </p>
+      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+        {list("By service", where.services.map((s) => ({ ...s, name: `Service ${s.name}` })), "where-services")}
+        {list("By stop", where.stops, "where-stops")}
+      </div>
+    </Card>
+  );
+}
+
 function RunView({ run }: { run: FieldRun }) {
   return (
     <div className="grid gap-4" data-testid="run-view" data-run={run.key}>
@@ -104,6 +137,7 @@ function RunView({ run }: { run: FieldRun }) {
           </p>
         </Card>
       </div>
+      {run.where && <Where where={run.where} />}
     </div>
   );
 }
