@@ -111,6 +111,43 @@ export function PairMap({ stop, service, fetchedAt, now }: { stop: Stop; service
         <Stat label={e1 > 0 ? "Gap" : "Second bus in"} value={`${Math.round(gap)} s`} sub="between them" testid="pair-gap" />
         <Stat label="Second bus" value={mmss(e2)} sub={loads[1] ? LOAD_LABEL[loads[1]] : "No data"} />
       </div>
+      {b.history && b.history.length >= 2 && <GapHistory points={b.history} />}
+    </div>
+  );
+}
+
+const agoLabel = (s: number) => (s < 60 ? `${Math.round(s)} s ago` : `${(s / 60).toFixed(s < 600 ? 1 : 0)} min ago`);
+
+/** How the predicted gap between the pair closed, from the first warning in this run to now. */
+function GapHistory({ points }: { points: { ago_s: number; gap: number }[] }) {
+  const GW = 600;
+  const GH = 96;
+  const padX = 8;
+  const padY = 14;
+  const span = Math.max(60, points[0].ago_s);
+  const top = Math.max(30, ...points.map((p) => p.gap));
+  const x = (ago: number) => padX + (1 - ago / span) * (GW - 2 * padX);
+  const y = (gap: number) => GH - padY - (gap / top) * (GH - 2 * padY);
+  const line = points.map((p, i) => `${i ? "L" : "M"}${x(p.ago_s).toFixed(1)} ${y(p.gap).toFixed(1)}`).join(" ");
+  const first = points[0];
+  const last = points[points.length - 1];
+  return (
+    <div className="hp-card px-4 py-3" data-testid="pair-history">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="hp-label">How the gap closed</p>
+        <p className="font-mono text-xs text-muted">
+          {first.gap} s apart {agoLabel(first.ago_s)}, {last.gap} s now
+        </p>
+      </div>
+      <svg viewBox={`0 0 ${GW} ${GH}`} className="mt-2 h-auto w-full" role="img"
+        aria-label={`The predicted gap went from ${first.gap} seconds ${agoLabel(first.ago_s)} to ${last.gap} seconds now`}>
+        <line x1={padX} x2={GW - padX} y1={y(0)} y2={y(0)} stroke="var(--card-border)" />
+        <path d={line} fill="none" stroke="var(--elevated)" strokeWidth="2.5" strokeLinejoin="round" />
+        {points.map((p, i) => (
+          <circle key={i} cx={x(p.ago_s)} cy={y(p.gap)} r="3.5" fill="var(--elevated)" />
+        ))}
+      </svg>
+      <p className="mt-1 text-xs text-muted">Predicted seconds between the two buses at each poll since the first warning.</p>
     </div>
   );
 }

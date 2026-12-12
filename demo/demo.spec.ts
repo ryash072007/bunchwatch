@@ -106,6 +106,7 @@ test.describe("Demo", () => {
     await page.locator('[data-testid^="bunch-"]').first().click();
     await expect(page.getByTestId("pair-map")).toBeVisible();
     await expect(page.getByTestId("pair-gap")).toBeVisible();
+    await expect(page.getByTestId("pair-history")).toContainText("How the gap closed");
   });
 
   shot(5, "First test", async () => {

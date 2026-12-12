@@ -34,7 +34,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: '[data-testid="pair-fieldtest"]',
     place: "right",
     title: "The pair on the map",
-    body: "Both buses closing on the stop. I checked every warning like this against the buses that actually turned up. Tap the link to see how.",
+    body: "Both buses closing on the stop, and how the gap between them closed over the last few minutes. I checked every warning like this against the buses that actually turned up. Tap the link to see how.",
   },
   {
     path: "/fieldtest",

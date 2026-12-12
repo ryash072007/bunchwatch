@@ -33,7 +33,7 @@ measured; until the runs are checked they stay `TODO`.
 
 ## Shot 4: Two on the map
 - Does: taps the amber card
-- Shows: a small map with both buses closing on the stop, and the gap between them counting down
+- Shows: a small map with both buses closing on the stop, the gap between them counting down, and a line showing how that gap closed since the first warning
 - Says: Tap it and you can watch the pair close in on your stop, so you can see the warning is real.
 
 ## Shot 5: First test

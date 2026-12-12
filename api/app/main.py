@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any, Literal
@@ -79,8 +79,34 @@ def arrivals(stop: str, mode: Literal["live", "replay"] = "replay", at: float = 
         buses = [x for k in ("NextBus", "NextBus2", "NextBus3") if (x := _bus(s.get(k) or {}, now))]
         services.append({"svc": s["ServiceNo"], "operator": s.get("Operator"), "buses": buses,
                          "bunch": bunch.detect(s, now)})  # fmt: skip
+    for svc in services:
+        if svc["bunch"]:
+            svc["bunch"]["history"] = _history(stop, svc["svc"], mode, now, svc["bunch"]["gap"])
+        elif mode == "live":
+            _live_history.pop((stop, svc["svc"]), None)  # the run of warnings is broken
     services.sort(key=lambda s: (s["bunch"] is None, _svc_key(s["svc"])))
     return {"stop": info, "mode": mode, "t": now.isoformat(), "rule": bunch.CURRENT, "services": services}
+
+
+HISTORY_MIN = 10
+_live_history: dict[tuple[str, str], list[tuple[datetime, int]]] = {}
+
+
+def _history(stop: str, svc: str, mode: str, now: datetime, gap: int) -> list[dict[str, Any]]:
+    """How the predicted gap between this pair changed over the last few minutes, oldest
+    first: the unbroken run of polls that flagged this service, ending now."""
+    points: list[tuple[datetime, int]] = []
+    if mode == "replay":
+        for t, data in replay.history(stop, now, HISTORY_MIN):
+            s = next((x for x in data["Services"] if x["ServiceNo"] == svc), None)
+            flag = bunch.detect(s, t) if s else None
+            points = [*points, (t, flag["gap"])] if flag else []
+    else:
+        old = [p for p in _live_history.get((stop, svc), []) if now - p[0] <= timedelta(minutes=HISTORY_MIN)]
+        if not old or (now - old[-1][0]).total_seconds() >= 15:
+            old.append((now, gap))
+        _live_history[(stop, svc)] = points = old
+    return [{"ago_s": round((now - t).total_seconds()), "gap": g} for t, g in points]
 
 
 def _svc_key(svc: str) -> tuple[int, str]:
