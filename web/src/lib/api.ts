@@ -44,7 +44,7 @@ export interface Bunch {
   mon1: number | boolean | null;
   mon2: number | boolean | null;
   advice: Advice;
-  /** The predicted gap at each poll in the current run of warnings, oldest first. */
+  /** The predicted gap at each refresh since the warning came up, oldest first. */
   history?: { ago_s: number; gap: number }[];
 }
 
@@ -62,27 +62,13 @@ export interface Arrivals {
   rule: string;
   /** Which recording is playing, in replay mode. */
   rec: string | null;
-  /** Set when the recording is a wrong warning from an earlier run. */
-  recording: WrongWarning | null;
   services: Service[];
-}
-
-export interface WrongWarning {
-  kind: "wrong";
-  svc: string;
-  then_rule: string;
-  run: string | null;
-  /** Measured seconds between the two buses' arrivals. */
-  real_gap_s: number | null;
-  /** The predicted gap the earlier rule warned about at this moment, or null if it was quiet. */
-  then_gap: number | null;
 }
 
 export interface Recording {
   id: string;
   svc: string | null;
   stop: Stop;
-  kind: "bunch" | "wrong";
   play_from: string;
 }
 
@@ -91,32 +77,6 @@ export interface Health {
   live: boolean;
   rule: string;
   replay_stop: string | null;
-}
-
-export interface FieldRun {
-  key: string;
-  label: string;
-  pending: boolean;
-  rule: string;
-  rule_text: string | null;
-  stops: number | null;
-  hours: number | null;
-  window: string | null;
-  warnings: number | null;
-  real: number | null;
-  false: number | null;
-  missed: number | null;
-  precision: number | null;
-  recall: number | null;
-  causes: { cause: string; count: number }[];
-  /** Real bunches in the run (pairs that arrived within 2 minutes), by service and by stop. */
-  where?: { total: number; services: { name: string; count: number }[]; stops: { name: string; count: number }[] };
-}
-
-export interface FieldTest {
-  pending: boolean;
-  change: string | null;
-  runs: FieldRun[];
 }
 
 export const getHealth = (signal?: AbortSignal) => request<Health>("/api/health", signal);
@@ -133,4 +93,3 @@ export const getArrivals = (stop: string, mode: Mode, at: number, rec: string | 
 
 export const getReplays = (signal?: AbortSignal) => request<Recording[]>("/api/replays", signal);
 
-export const getFieldTest = (signal?: AbortSignal) => request<FieldTest>("/api/fieldtest", signal);

@@ -6,7 +6,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { config } from "@/config";
 import { applyTime } from "@/lib/theme";
 import { Board } from "@/pages/Board";
-import { FieldTest } from "@/pages/FieldTest";
 import { Landing } from "@/pages/Landing";
 import { Tour } from "@/ui/Tour";
 
@@ -22,7 +21,6 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/board" element={<Board />} />
-        <Route path="/fieldtest" element={<FieldTest />} />
         <Route path="*" element={<Landing />} />
       </Routes>
       <Tour />

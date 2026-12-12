@@ -17,4 +17,9 @@ export const config = {
   /** Mono label in the top right of every screen. */
   live: "LTA BUS ARRIVAL",
   cta: { primary: "Open the stop board" },
+  /**
+   * One plain accuracy line for riders in the About sheet, from the measured field test.
+   * Null until the current rule's run is scored: never write a number that isn't measured.
+   */
+  accuracy: null as string | null,
 } as const;

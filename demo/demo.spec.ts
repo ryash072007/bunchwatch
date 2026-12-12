@@ -16,6 +16,32 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { TOUR_STEPS } from "../web/src/tour";
 
+interface FieldRun {
+  pending: boolean;
+  window: string | null;
+  precision: number | null;
+  recall: number | null;
+}
+
+/** Shot 5's slide, filled from the measured field test (fieldtest/results.json). */
+function changedSlide(): string {
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  const results = JSON.parse(readFileSync(join(here, "../fieldtest/results.json"), "utf-8")) as {
+    change: string | null;
+    runs: FieldRun[];
+  };
+  const pct = (x: number | null) => (x == null ? "measuring" : `${Math.round(x * 100)}%`);
+  const slots: Record<string, string> = { change: results.change ?? "measuring" };
+  results.runs.slice(0, 2).forEach((r, i) => {
+    const k = `run${i + 1}`;
+    slots[`${k}_when`] = r.window ?? "";
+    slots[`${k}_precision`] = pct(r.precision);
+    slots[`${k}_recall`] = pct(r.recall);
+    slots[`${k}_cls`] = r.pending ? "pending" : "";
+  });
+  return readFileSync(join(here, "slides/changed.html"), "utf-8").replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key] ?? "");
+}
+
 const OUT = fileURLToPath(new URL("./out/", import.meta.url));
 const VIDEO = join(OUT, "video");
 /** How long a shot lasts from its start when there is no holds.json yet. */
@@ -111,26 +137,17 @@ test.describe("Demo", () => {
     await expect(page.getByTestId("pair-history")).toContainText("How the gap closed");
   });
 
-  shot(5, "First test", async () => {
+  shot(5, "What we changed", async () => {
+    // The field test story is told in the video only, never in the app.
     await page.keyboard.press("Escape"); // closes the map
-    await page.getByTestId("nav-fieldtest").click();
-    await expect(page).toHaveURL(/\/fieldtest$/);
-    await expect(page.getByTestId("metric-stops")).toBeVisible();
-    await expect(page.getByTestId("causes")).toBeVisible();
-    await expect(page.getByTestId("wrong-example")).toBeVisible();
-    await expect(page.getByTestId("where")).toContainText("Where the buses bunched");
+    await page.setContent(changedSlide());
+    await expect(page.getByTestId("slide-changed")).toBeVisible();
+    await expect(page.getByTestId("slide-change")).not.toContainText("{{");
   });
 
-  shot(6, "What changed", async () => {
-    await page.getByTestId("run-tab-2").click();
-    await expect(page.getByTestId("run-switch")).toHaveAttribute("data-run", "2");
-    await expect(page.getByTestId("compare")).toBeVisible();
-    await expect(page.getByTestId("rule-change")).toBeVisible();
-  });
-
-  shot(7, "Close", async () => {
-    await page.getByTestId("nav-board").click(); // the board remembers the stop
-    await expect(page.getByTestId("board")).toBeVisible();
+  shot(6, "Close", async () => {
+    await page.goto("/board?stop=08041");
+    await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("mode-live").click();
     await expect(page.getByTestId("mode-switch")).toHaveAttribute("data-mode", "live");
     // The live feed answers, or the board says it is unavailable and stays on the replay.
@@ -189,14 +206,5 @@ test.describe("Tour", () => {
     await expect(tp.getByTestId("tour")).toHaveAttribute("data-step", "1");
     await expect(tp).toHaveURL(new RegExp(TOUR_STEPS[0].path.split("?")[0]));
     await tp.getByTestId("tour-skip").click();
-  });
-
-  test("Field test: a wrong warning from run 1 replays on the board", async () => {
-    await tp.goto("/fieldtest?tour=0");
-    await tp.getByTestId("wrong-example").click();
-    await expect(tp).toHaveURL(/stop=08111/);
-    await expect(tp.getByTestId("wrong-banner")).toContainText("first run warned");
-    await expect(tp.getByTestId("then-65")).toContainText("Run 1's rule");
-    await expect(tp.getByTestId("bunch-65")).toHaveCount(0);
   });
 });
