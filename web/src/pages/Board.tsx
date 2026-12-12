@@ -5,6 +5,7 @@ import { config } from "@/config";
 import { searchStops, type Advice, type Bus, type Load, type Service, type Stop } from "@/lib/api";
 import {
   etaNow,
+  letThisOneGo,
   LOAD_LABEL,
   LOAD_STATUS,
   LOAD_WORDS,
@@ -141,6 +142,8 @@ function adviceLine(advice: Advice, load2: Load | null) {
 
 function ServiceCard({ s, fetchedAt, now, onOpen }: { s: Service; fetchedAt: number; now: number; onOpen: () => void }) {
   const b = s.bunch;
+  // The amber warning already gives the advice for a bunched pair; this is for the rest.
+  const go = b ? null : letThisOneGo(s.buses);
   return (
     <section
       data-testid={`svc-${s.svc}`}
@@ -170,6 +173,12 @@ function ServiceCard({ s, fetchedAt, now, onOpen }: { s: Service; fetchedAt: num
         ))}
         {s.buses.length === 0 && <li className="py-2 text-sm text-muted">No buses due</li>}
       </ul>
+      {go && (
+        <p className="text-sm" data-testid={`go-${s.svc}`}>
+          <span className="font-bold">Let this one go:</span>{" "}
+          {go.index === 1 ? "the next bus" : "the bus after that"}, {go.later_min} min later, has {LOAD_WORDS[go.load]}.
+        </p>
+      )}
     </section>
   );
 }
