@@ -60,7 +60,16 @@ export interface Arrivals {
   mode: Mode;
   t: string;
   rule: string;
+  /** Which recording is playing, in replay mode. */
+  rec: string | null;
   services: Service[];
+}
+
+export interface Recording {
+  id: string;
+  svc: string | null;
+  stop: Stop;
+  play_from: string;
 }
 
 export interface Health {
@@ -99,7 +108,13 @@ export const getHealth = (signal?: AbortSignal) => request<Health>("/api/health"
 export const searchStops = (q: string, signal?: AbortSignal) =>
   request<Stop[]>(`/api/stops?q=${encodeURIComponent(q)}`, signal);
 
-export const getArrivals = (stop: string, mode: Mode, at: number, signal?: AbortSignal) =>
-  request<Arrivals>(`/api/arrivals?stop=${encodeURIComponent(stop)}&mode=${mode}&at=${at.toFixed(1)}`, signal);
+export const getArrivals = (stop: string, mode: Mode, at: number, rec: string | null, signal?: AbortSignal) =>
+  request<Arrivals>(
+    `/api/arrivals?stop=${encodeURIComponent(stop)}&mode=${mode}&at=${at.toFixed(1)}` +
+      (rec ? `&rec=${encodeURIComponent(rec)}` : ""),
+    signal,
+  );
+
+export const getReplays = (signal?: AbortSignal) => request<Recording[]>("/api/replays", signal);
 
 export const getFieldTest = (signal?: AbortSignal) => request<FieldTest>("/api/fieldtest", signal);

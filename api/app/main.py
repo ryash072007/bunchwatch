@@ -34,7 +34,7 @@ def stops_by_code() -> dict[str, dict[str, Any]]:
 @app.get("/api/health")
 def health() -> dict[str, object]:
     return {"status": "ok", "live": lta.has_key(), "rule": bunch.CURRENT,
-            "replay_stop": replay.load()["stop"]}  # fmt: skip
+            "replay_stop": replay.default_stop()}  # fmt: skip
 
 
 @app.get("/api/stops")
@@ -56,16 +56,27 @@ def _bus(b: dict[str, Any], now: datetime) -> dict[str, Any] | None:
             "monitored": bool(b.get("Monitored")), "lat": lat or None, "lon": lon or None}  # fmt: skip
 
 
+@app.get("/api/replays")
+def replays() -> list[dict[str, Any]]:
+    """The recorded moments a judge can pick from, default first."""
+    by_code = stops_by_code()
+    return [{"id": r["id"], "svc": r.get("svc"), "stop": by_code.get(r["stop"]),
+             "play_from": r.get("play_from") or r["frames"][0]["t"]}
+            for r in replay.recordings()]  # fmt: skip
+
+
 @app.get("/api/arrivals")
-def arrivals(stop: str, mode: Literal["live", "replay"] = "replay", at: float = 0) -> dict[str, Any]:
+def arrivals(
+    stop: str, mode: Literal["live", "replay"] = "replay", at: float = 0, rec: str | None = None
+) -> dict[str, Any]:
     info = stops_by_code().get(stop)
     if info is None:
         raise HTTPException(404, "unknown stop")
     if mode == "replay":
-        got = replay.frame(stop, at)
+        got = replay.frame(stop, at, rec)
         if got is None:
             raise HTTPException(404, "no replay for this stop")
-        now, data = got
+        now, data, rec = got
     else:
         if not lta.has_key():
             raise HTTPException(503, "live feed not configured")
@@ -81,23 +92,26 @@ def arrivals(stop: str, mode: Literal["live", "replay"] = "replay", at: float = 
                          "bunch": bunch.detect(s, now)})  # fmt: skip
     for svc in services:
         if svc["bunch"]:
-            svc["bunch"]["history"] = _history(stop, svc["svc"], mode, now, svc["bunch"]["gap"])
+            svc["bunch"]["history"] = _history(stop, svc["svc"], mode, now, svc["bunch"]["gap"], rec)
         elif mode == "live":
             _live_history.pop((stop, svc["svc"]), None)  # the run of warnings is broken
     services.sort(key=lambda s: (s["bunch"] is None, _svc_key(s["svc"])))
-    return {"stop": info, "mode": mode, "t": now.isoformat(), "rule": bunch.CURRENT, "services": services}
+    return {"stop": info, "mode": mode, "t": now.isoformat(), "rule": bunch.CURRENT,
+            "rec": rec if mode == "replay" else None, "services": services}  # fmt: skip
 
 
 HISTORY_MIN = 10
 _live_history: dict[tuple[str, str], list[tuple[datetime, int]]] = {}
 
 
-def _history(stop: str, svc: str, mode: str, now: datetime, gap: int) -> list[dict[str, Any]]:
+def _history(
+    stop: str, svc: str, mode: str, now: datetime, gap: int, rec: str | None = None
+) -> list[dict[str, Any]]:
     """How the predicted gap between this pair changed over the last few minutes, oldest
     first: the unbroken run of polls that flagged this service, ending now."""
     points: list[tuple[datetime, int]] = []
     if mode == "replay":
-        for t, data in replay.history(stop, now, HISTORY_MIN):
+        for t, data in replay.history(stop, now, rec, HISTORY_MIN):
             s = next((x for x in data["Services"] if x["ServiceNo"] == svc), None)
             flag = bunch.detect(s, t) if s else None
             points = [*points, (t, flag["gap"])] if flag else []

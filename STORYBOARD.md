@@ -23,7 +23,7 @@ measured; until the runs are checked they stay `TODO`.
 
 ## Shot 2: Stop board
 - Does: picks YMCA on Orchard Road from the stop search
-- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed), a "Let this one go" line on any card where a later bus has more room, and a "Replay" badge
+- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed), a "Let this one go" line on any card where a later bus has more room, a "Replay" badge with the time it was recorded, and chips for two more recorded moments at other stops
 - Says: So I built Bunchwatch. Pick your stop and it shows the next three buses on every service, and how full each one is, from the Land Transport Authority's live arrival feed.
 
 ## Shot 3: Bunch warning
