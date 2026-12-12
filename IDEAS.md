@@ -16,12 +16,12 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 | # | Idea | From | Impact | Effort | Risk | Total | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Gap history on the pair map: how the gap between the two buses shrank over the last few minutes | Opus | 4 | 4 | 4 | 12 | landed (preview fe43oo8b8, demo 10/10) |
-| 2 | Where buses bunch: services and stops that bunched most in run 1, from the recorded arrivals | Opus | 4 | 3 | 4 | 11 | todo |
+| 2 | Where buses bunch: services and stops that bunched most in run 1, from the recorded arrivals | Opus | 4 | 3 | 4 | 11 | landed (preview 4vpsv99jx, suite 11/11): service 190 made 153 of 316 |
 | 3 | Open a field-test warning on the board: a wrong or missed warning replays on the stop board | Opus | 5 | 2 | 3 | 10 | landed (preview 34id6xdxe, suite 11/11): Winsland Hse 65, Sat 6:57 pm |
 | 4 | Let this one go: a line on a card when a later bus on that service has more room ("Best bet" / "Boarding verdict") | Subq Savant (free), DeepSeek | 4 | 5 | 4 | 13 | landed (preview 2vabrtcxr, demo 10/10) |
 | 5 | Replay chips: two or three labelled real recordings (rush hour, evening) to pick from | Subq Savant (free) | 4 | 3 | 4 | 11 | landed (preview 1bd29pkfx, demo 10/10): YMCA 65, SMU 16, Bencoolen 502 |
 | 6 | Gap strip: a now-to-10-minutes axis on the amber card with both buses and the gap shaded | Subq Savant (free) | 2 | 4 | 4 | 10 | todo (gap history covers most of it) |
-| 7 | When this stop bunches: warnings by hour for the chosen stop, from run 1 | Subq Savant (free) | 3 | 3 | 4 | 10 | todo (merge with 2) |
+| 7 | When this stop bunches: warnings by hour for the chosen stop, from run 1 | Subq Savant (free) | 3 | 3 | 4 | 10 | merged into 2 |
 | 8 | Proof on the map: under the pair map, "warnings like this were right N of M times in the field test", read from the field test file | Subq Savant (free), DeepSeek | 4 | 4 | 4 | 12 | todo (after run 2 is scored) |
 | 9 | Near me: nearby stops by location | Subq Savant (free) | 1 | 3 | 3 | 7 | not judge-visible (judges are not in Singapore) |
 | 10 | Freshness pill: "Live, updated 12 s ago" and a tracked or estimated legend | Subq Savant (free) | 2 | 4 | 5 | 11 | todo (the replay badge already shows the recorded time) |
