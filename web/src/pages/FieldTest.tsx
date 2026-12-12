@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { config } from "@/config";
 import { getFieldTest, type FieldRun, type FieldTest as FieldTestData } from "@/lib/api";
@@ -61,6 +62,15 @@ function Causes({ run }: { run: FieldRun }) {
             </li>
           ))}
         </ul>
+      )}
+      {run.key.startsWith("run1") && (
+        <Link
+          to="/board?stop=08111&rec=4-winsland-65-wrong"
+          className="mt-4 inline-block text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          data-testid="wrong-example"
+        >
+          Replay one wrong warning on the board
+        </Link>
       )}
     </Card>
   );

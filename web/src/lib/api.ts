@@ -62,13 +62,27 @@ export interface Arrivals {
   rule: string;
   /** Which recording is playing, in replay mode. */
   rec: string | null;
+  /** Set when the recording is a wrong warning from an earlier run. */
+  recording: WrongWarning | null;
   services: Service[];
+}
+
+export interface WrongWarning {
+  kind: "wrong";
+  svc: string;
+  then_rule: string;
+  run: string | null;
+  /** Measured seconds between the two buses' arrivals. */
+  real_gap_s: number | null;
+  /** The predicted gap the earlier rule warned about at this moment, or null if it was quiet. */
+  then_gap: number | null;
 }
 
 export interface Recording {
   id: string;
   svc: string | null;
   stop: Stop;
+  kind: "bunch" | "wrong";
   play_from: string;
 }
 
