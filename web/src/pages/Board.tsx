@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { config } from "@/config";
 import { searchStops, type Advice, type Bus, type Load, type Service, type Stop } from "@/lib/api";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/arrivals";
 import { AppShell, StatusPill } from "@/ui/AppShell";
 import { PairMap } from "@/ui/PairMap";
+import { TOUR_START } from "@/ui/Tour";
 
 function StopSearch({ onPick }: { onPick: (code: string) => void }) {
   const [q, setQ] = useState("");
@@ -120,6 +121,18 @@ function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: num
   );
 }
 
+/** "Sat 12 Dec, 7:53 pm", Singapore time: when the replayed reply was recorded. */
+function recordedAt(iso: string) {
+  return new Intl.DateTimeFormat("en-SG", {
+    timeZone: "Asia/Singapore",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
 function adviceLine(advice: Advice, load2: Load | null) {
   if (advice === "wait") return `Wait for the second: it has ${load2 ? LOAD_WORDS[load2] : "more room"}.`;
   if (advice === "first") return "Take the first: the second is fuller.";
@@ -182,6 +195,16 @@ export function Board() {
     }
   }, [stop, setParams]);
 
+  // The tour starts on the recording with nothing open.
+  useEffect(() => {
+    const reset = () => {
+      setLive(false);
+      setOpen(null);
+    };
+    window.addEventListener(TOUR_START, reset);
+    return () => window.removeEventListener(TOUR_START, reset);
+  }, []);
+
   const pick = (code: string) => {
     setOpen(null);
     setParams({ stop: code });
@@ -213,7 +236,9 @@ export function Board() {
           {feed.shown === "replay" && data && (
             <span className="hp-chip" data-on="true" data-testid="replay-badge">
               Replay
-              <span className="font-normal text-muted">a recorded stretch of the live feed</span>
+              <span className="font-normal text-muted" data-testid="replay-when">
+                recorded {recordedAt(data.t)}
+              </span>
             </span>
           )}
           {feed.shown === "live" && data && (
@@ -270,6 +295,14 @@ export function Board() {
           ) : (
             <p className="text-muted">These two buses are no longer bunched.</p>
           )}
+          <Link
+            to="/fieldtest"
+            onClick={() => setOpen(null)}
+            className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            data-testid="pair-fieldtest"
+          >
+            How I checked these warnings
+          </Link>
         </DialogContent>
       </Dialog>
     </AppShell>

@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { config } from "@/config";
 import { Scene } from "@/scene/Scene";
 import { ThemeToggle } from "@/ui/ThemeToggle";
+import { TourButton } from "@/ui/Tour";
 
 export const NAV = [
   { to: "/", label: "Home", testid: "nav-home" },
@@ -32,6 +33,7 @@ export function Header({ className = "" }: { className?: string }) {
       <span className="hp-live ml-auto hidden sm:inline-flex" data-testid="live-label">
         {config.live}
       </span>
+      <TourButton />
       <ThemeToggle />
     </header>
   );

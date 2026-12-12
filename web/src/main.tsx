@@ -8,6 +8,7 @@ import { applyTime } from "@/lib/theme";
 import { Board } from "@/pages/Board";
 import { FieldTest } from "@/pages/FieldTest";
 import { Landing } from "@/pages/Landing";
+import { Tour } from "@/ui/Tour";
 
 // ?time=dusk and ?scene=ocean are handy for screenshots; config is the default.
 const q = new URLSearchParams(location.search);
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/fieldtest" element={<FieldTest />} />
         <Route path="*" element={<Landing />} />
       </Routes>
+      <Tour />
       <Toaster />
     </BrowserRouter>
   </StrictMode>,
