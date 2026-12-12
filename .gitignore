@@ -7,3 +7,6 @@ __pycache__/
 .env
 .env.*
 *.wav
+fieldtest/data/*/raw.jsonl
+fieldtest/data/bus_routes.json
+fieldtest/data/*.err
