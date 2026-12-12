@@ -1,0 +1,32 @@
+# Ideas
+
+The idea loop (playbook/HACKATHON.md): one idea at a time, on its own branch, about
+2 hours each, merged only with the demo spec and the judge tour green. Runs until
+feature freeze, Mon 14 Dec night (SGT).
+
+Scores are 1 to 5. Impact: against the judging criteria (execution, originality, value
+to users, demo and iteration). Effort: 5 = smallest. Risk: 5 = safest for the demo.
+Only judge-visible ideas get built: in the tour, the video or the write-up.
+
+Hands off: `fieldtest/` logging, `api/app/bunch.py` (the rule run 2 uses) and every
+measured number.
+
+Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
+
+| # | Idea | From | Impact | Effort | Risk | Total | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Gap history on the pair map: how the gap between the two buses shrank over the last few minutes | Opus | 4 | 4 | 4 | 12 | todo |
+| 2 | Where buses bunch: services and stops that bunched most in run 1, from the recorded arrivals | Opus | 4 | 3 | 4 | 11 | todo |
+| 3 | Open a field-test warning on the board: a wrong or missed warning replays on the stop board | Opus | 5 | 2 | 3 | 10 | todo |
+| 4 | Let this one go: a line on a card when a later bus on that service has more room ("Best bet" / "Boarding verdict") | Subq Savant (free), DeepSeek | 4 | 5 | 4 | 13 | building |
+| 5 | Replay chips: two or three labelled real recordings (rush hour, evening) to pick from | Subq Savant (free) | 4 | 3 | 4 | 11 | todo |
+| 6 | Gap strip: a now-to-10-minutes axis on the amber card with both buses and the gap shaded | Subq Savant (free) | 3 | 4 | 4 | 11 | todo |
+| 7 | When this stop bunches: warnings by hour for the chosen stop, from run 1 | Subq Savant (free) | 3 | 3 | 4 | 10 | todo (merge with 2) |
+| 8 | Proof on the map: under the pair map, "warnings like this were right N of M times in the field test", read from the field test file | Subq Savant (free), DeepSeek | 4 | 4 | 4 | 12 | todo (after run 2 is scored) |
+| 9 | Near me: nearby stops by location | Subq Savant (free) | 1 | 3 | 3 | 7 | not judge-visible (judges are not in Singapore) |
+| 10 | Freshness pill: "Live, updated 12 s ago" and a tracked or estimated legend | Subq Savant (free) | 2 | 4 | 5 | 11 | todo (the replay badge already shows the recorded time) |
+| 11 | Replay scrubber with bunch marks: drag through a longer recording, ticks where warnings fired | DeepSeek | 3 | 2 | 3 | 8 | todo |
+| 12 | Bunch leaderboard per stop: services that bunched most in run 1 | DeepSeek | 3 | 3 | 4 | 10 | merged into 2 |
+| 13 | Crowd bars behind each ETA | DeepSeek | 1 | 5 | 4 | 10 | not worth it (crowd chips already there) |
+| 14 | Nearby stop escape: "All full? A stop 350 m away has seats" | DeepSeek | 2 | 2 | 3 | 7 | todo |
+| 15 | Pinned proof moments: links that open a stop at a set replay time | DeepSeek | 3 | 3 | 4 | 10 | merged into 3 and 5 |
