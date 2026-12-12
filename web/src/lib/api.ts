@@ -109,6 +109,8 @@ export interface FieldRun {
   precision: number | null;
   recall: number | null;
   causes: { cause: string; count: number }[];
+  /** Real bunches in the run (pairs that arrived within 2 minutes), by service and by stop. */
+  where?: { total: number; services: { name: string; count: number }[]; stops: { name: string; count: number }[] };
 }
 
 export interface FieldTest {
