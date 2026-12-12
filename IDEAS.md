@@ -18,7 +18,7 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 | 1 | Gap history on the pair map: how the gap between the two buses shrank over the last few minutes | Opus | 4 | 4 | 4 | 12 | todo |
 | 2 | Where buses bunch: services and stops that bunched most in run 1, from the recorded arrivals | Opus | 4 | 3 | 4 | 11 | todo |
 | 3 | Open a field-test warning on the board: a wrong or missed warning replays on the stop board | Opus | 5 | 2 | 3 | 10 | todo |
-| 4 | Let this one go: a line on a card when a later bus on that service has more room ("Best bet" / "Boarding verdict") | Subq Savant (free), DeepSeek | 4 | 5 | 4 | 13 | building |
+| 4 | Let this one go: a line on a card when a later bus on that service has more room ("Best bet" / "Boarding verdict") | Subq Savant (free), DeepSeek | 4 | 5 | 4 | 13 | landed (preview 2vabrtcxr, demo 10/10) |
 | 5 | Replay chips: two or three labelled real recordings (rush hour, evening) to pick from | Subq Savant (free) | 4 | 3 | 4 | 11 | todo |
 | 6 | Gap strip: a now-to-10-minutes axis on the amber card with both buses and the gap shaded | Subq Savant (free) | 3 | 4 | 4 | 11 | todo |
 | 7 | When this stop bunches: warnings by hour for the chosen stop, from run 1 | Subq Savant (free) | 3 | 3 | 4 | 10 | todo (merge with 2) |
