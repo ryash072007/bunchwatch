@@ -5,9 +5,8 @@ import "./index.css";
 import { Toaster } from "@/components/ui/sonner";
 import { config } from "@/config";
 import { applyTime } from "@/lib/theme";
-import { Chat } from "@/patterns/Chat";
-import { Dashboard } from "@/patterns/Dashboard";
-import { UploadResult } from "@/patterns/UploadResult";
+import { Board } from "@/pages/Board";
+import { FieldTest } from "@/pages/FieldTest";
 import { Landing } from "@/pages/Landing";
 
 // ?time=dusk and ?scene=ocean are handy for screenshots; config is the default.
@@ -21,9 +20,8 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/upload" element={<UploadResult />} />
+        <Route path="/board" element={<Board />} />
+        <Route path="/fieldtest" element={<FieldTest />} />
         <Route path="*" element={<Landing />} />
       </Routes>
       <Toaster />

@@ -6,9 +6,8 @@ import { ThemeToggle } from "@/ui/ThemeToggle";
 
 export const NAV = [
   { to: "/", label: "Home", testid: "nav-home" },
-  { to: "/dashboard", label: "Dashboard", testid: "nav-dashboard" },
-  { to: "/chat", label: "Chat", testid: "nav-chat" },
-  { to: "/upload", label: "Upload", testid: "nav-upload" },
+  { to: "/board", label: "Board", testid: "nav-board" },
+  { to: "/fieldtest", label: "Field test", testid: "nav-fieldtest" },
 ];
 
 /** The name and the nav links, shared by every screen. */

@@ -1,22 +1,20 @@
 import type { Motif } from "@/scene/Scene";
 
 /**
- * The one file a new project edits. Everything product-specific on the landing
- * page, the nav and the three screens reads from here. See design/HOUSE-STYLE.md
- * for how to pick the motif and the palette.
+ * The product-specific text and look. See design/HOUSE-STYLE.md in the hackpilot
+ * repo for how the motif and the palette were picked.
  */
 export const config = {
-  /** Shown in the nav, the hero and the chat header. Keep it short and capitalised. */
-  name: "TIDEWATCH",
-  subtitle: "Flood risk, explained",
-  hook: "Street-level flood forecasts for the next 72 hours, with the reasoning behind each one.",
-  /** Scene silhouettes: ridges | waves | fields | skyline | none */
-  motif: "waves" as Motif,
-  /** Palette on <html data-scene>: night | ocean | forest | ember | gold (or a block you add to tokens.css) */
-  scene: "ocean",
-  /** Start in night (default) or dusk. Users can flip it with the toggle in the nav. */
+  name: "BUNCHWATCH",
+  subtitle: "Bus bunching, one stop at a time",
+  hook: "Two buses, one stop, forty seconds apart",
+  tagline: "Let the full one go.",
+  /** A city skyline at dusk: the stops are in town, the buses come in pairs. */
+  motif: "skyline" as Motif,
+  /** Night palette with the warm amber glow of a city at dusk. */
+  scene: "night",
   time: "night" as "night" | "dusk",
   /** Mono label in the top right of every screen. */
-  live: "LIVE · 14:32Z",
-  cta: { primary: "Start the tour", secondary: "See the evidence" },
+  live: "LTA BUS ARRIVAL",
+  cta: { primary: "Open the stop board" },
 } as const;

@@ -1,0 +1,264 @@
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { config } from "@/config";
+import { searchStops, type Advice, type Bus, type Load, type Service, type Stop } from "@/lib/api";
+import {
+  etaNow,
+  LOAD_LABEL,
+  LOAD_STATUS,
+  LOAD_WORDS,
+  minutesLabel,
+  useArrivals,
+  useNow,
+} from "@/lib/arrivals";
+import { AppShell, StatusPill } from "@/ui/AppShell";
+import { PairMap } from "@/ui/PairMap";
+
+function StopSearch({ onPick }: { onPick: (code: string) => void }) {
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<Stop[]>([]);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (!term) {
+      setHits([]);
+      return;
+    }
+    const ctl = new AbortController();
+    const id = setTimeout(() => {
+      searchStops(term, ctl.signal)
+        .then(setHits)
+        .catch(() => undefined);
+    }, 150);
+    return () => {
+      clearTimeout(id);
+      ctl.abort();
+    };
+  }, [q]);
+
+  return (
+    <div className="relative w-full max-w-[420px]">
+      <input
+        data-testid="stop-search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search a stop, a road or a code"
+        aria-label="Search for a bus stop"
+        className="hp-card w-full px-4 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent"
+      />
+      {hits.length > 0 && (
+        <ul className="hp-card absolute z-30 mt-2 max-h-80 w-full overflow-auto p-1" data-testid="stop-results">
+          {hits.map((s) => (
+            <li key={s.code}>
+              <button
+                type="button"
+                data-testid={`stop-result-${s.code}`}
+                onClick={() => {
+                  onPick(s.code);
+                  setQ("");
+                  setHits([]);
+                }}
+                className="flex w-full items-baseline justify-between gap-3 rounded-btn px-3 py-2 text-left hover:bg-[var(--ghost-bg)]"
+              >
+                <span>
+                  <span className="block font-semibold">{s.name}</span>
+                  <span className="block text-xs text-muted">{s.road}</span>
+                </span>
+                <span className="font-mono text-xs text-muted">{s.code}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function ModeSwitch({ live, onChange }: { live: boolean; onChange: (live: boolean) => void }) {
+  const opt = (isLive: boolean, label: string) => (
+    <button
+      type="button"
+      data-testid={isLive ? "mode-live" : "mode-replay"}
+      aria-pressed={live === isLive}
+      onClick={() => onChange(isLive)}
+      className={`rounded-btn px-4 py-1.5 text-sm font-bold transition-colors ${
+        live === isLive ? "bg-primary text-on-primary" : "text-muted hover:text-ink"
+      }`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="hp-card inline-flex gap-1 p-1" role="group" aria-label="Data source" data-testid="mode-switch" data-mode={live ? "live" : "replay"}>
+      {opt(false, "Replay")}
+      {opt(true, "Live")}
+    </div>
+  );
+}
+
+function CrowdChip({ load }: { load: Bus["load"] }) {
+  if (!load) return <StatusPill status="abstain">No data</StatusPill>;
+  return <StatusPill status={LOAD_STATUS[load]}>{LOAD_LABEL[load]}</StatusPill>;
+}
+
+function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: number }) {
+  const m = minutesLabel(etaNow(bus.eta_s, fetchedAt, now));
+  return (
+    <li className="flex items-center gap-3 py-1.5">
+      <span className="w-[4.5rem] font-mono text-[22px] leading-none font-semibold">
+        {m.big}
+        {m.unit && <span className="ml-1 text-xs font-normal text-muted">{m.unit}</span>}
+      </span>
+      <CrowdChip load={bus.load} />
+      {!bus.monitored && (
+        <span className="text-xs text-muted" title="LTA has no live position for this bus; the time is from the timetable">
+          scheduled
+        </span>
+      )}
+    </li>
+  );
+}
+
+function adviceLine(advice: Advice, load2: Load | null) {
+  if (advice === "wait") return `Wait for the second: it has ${load2 ? LOAD_WORDS[load2] : "more room"}.`;
+  if (advice === "first") return "Take the first: the second is fuller.";
+  return "Same crowd on both: take the first.";
+}
+
+function ServiceCard({ s, fetchedAt, now, onOpen }: { s: Service; fetchedAt: number; now: number; onOpen: () => void }) {
+  const b = s.bunch;
+  return (
+    <section
+      data-testid={`svc-${s.svc}`}
+      data-bunched={b ? "true" : "false"}
+      className="hp-card flex flex-col gap-2 p-4"
+      style={b ? { borderColor: "var(--elevated)", boxShadow: "0 0 0 1px var(--elevated), var(--card-shadow)" } : undefined}
+    >
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-display text-[34px] leading-none font-bold tracking-[.02em]">{s.svc}</h2>
+        {s.operator && <span className="font-mono text-[11px] text-muted">{s.operator}</span>}
+      </div>
+      {b && (
+        <button
+          type="button"
+          data-testid={`bunch-${s.svc}`}
+          onClick={onOpen}
+          className="rounded-btn border border-[color-mix(in_oklab,var(--elevated)_60%,transparent)] bg-[color-mix(in_oklab,var(--elevated)_22%,transparent)] px-3 py-2 text-left transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--elevated)]"
+        >
+          <span className="block font-bold">Two buses, {b.gap} s apart.</span>
+          <span className="block text-sm">{adviceLine(b.advice, b.load2)}</span>
+          <span className="mt-1 block text-xs text-muted">Tap to see the pair on the map</span>
+        </button>
+      )}
+      <ul className="divide-y divide-[var(--card-border)]">
+        {s.buses.slice(0, 3).map((bus, i) => (
+          <BusRow key={i} bus={bus} fetchedAt={fetchedAt} now={now} />
+        ))}
+        {s.buses.length === 0 && <li className="py-2 text-sm text-muted">No buses due</li>}
+      </ul>
+    </section>
+  );
+}
+
+export function Board() {
+  const [params, setParams] = useSearchParams();
+  const stop = params.get("stop");
+  const [live, setLive] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const feed = useArrivals(stop, live);
+  const now = useNow(1000);
+
+  const pick = (code: string) => {
+    setOpen(null);
+    setParams({ stop: code });
+  };
+
+  const data = feed.data;
+  const pairService = open ? data?.services.find((s) => s.svc === open) : undefined;
+
+  return (
+    <AppShell>
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
+        <div>
+          <p className="hp-subtitle">{config.subtitle}</p>
+          <h1 className="hp-heading mt-2 text-[clamp(36px,5vw,56px)]" data-testid="page-title">
+            {data ? data.stop.name : "Stop board"}
+          </h1>
+          {data && (
+            <p className="mt-1 text-muted" data-testid="stop-meta">
+              {data.stop.road} · <span className="font-mono">{data.stop.code}</span>
+            </p>
+          )}
+        </div>
+        <StopSearch onPick={pick} />
+      </div>
+
+      {stop && (
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <ModeSwitch live={live} onChange={setLive} />
+          {feed.shown === "replay" && data && (
+            <span className="hp-chip" data-on="true" data-testid="replay-badge">
+              Replay
+              <span className="font-normal text-muted">a recorded stretch of the live feed</span>
+            </span>
+          )}
+          {feed.shown === "live" && data && (
+            <span className="hp-live" data-testid="live-badge">
+              LIVE
+            </span>
+          )}
+          {live && feed.liveDown && (
+            <span className="text-sm text-muted" data-testid="live-unavailable">
+              Live feed unavailable
+            </span>
+          )}
+          {feed.error && <span className="text-sm text-muted">{feed.error}</span>}
+        </div>
+      )}
+
+      {!stop && (
+        <p className="hp-card max-w-[34em] p-4 text-muted" data-testid="board-empty">
+          Pick a stop to see the next three buses on every service, and how full each one is.
+        </p>
+      )}
+      {stop && !data && feed.noReplay && (
+        <p className="hp-card max-w-[34em] p-4 text-muted" data-testid="no-replay">
+          The recording does not cover this stop. Switch to Live to see its buses.
+        </p>
+      )}
+      {stop && !data && !feed.noReplay && !feed.error && (
+        <p className="text-muted" data-testid="board-loading">Loading the board</p>
+      )}
+
+      {data && (
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]" data-testid="board">
+          {data.services.map((s) => (
+            <ServiceCard key={s.svc} s={s} fetchedAt={feed.fetchedAt} now={now} onOpen={() => setOpen(s.svc)} />
+          ))}
+          {data.services.length === 0 && <p className="text-muted">No services are running at this stop right now.</p>}
+        </div>
+      )}
+
+      {data && (
+        <p className="mt-8 font-display text-2xl tracking-[.04em]" data-testid="board-footer">
+          {config.name} <span className="text-muted">{config.tagline}</span>
+        </p>
+      )}
+
+      <Dialog open={open != null} onOpenChange={(o) => !o && setOpen(null)}>
+        <DialogContent className="max-w-[min(600px,calc(100%-2rem))] border-[var(--card-border)]">
+          <DialogHeader>
+            <DialogTitle className="font-display text-3xl tracking-[.02em]">Service {open}: the pair</DialogTitle>
+            <DialogDescription>Both buses closing on {data?.stop.name}.</DialogDescription>
+          </DialogHeader>
+          {data && pairService?.bunch ? (
+            <PairMap stop={data.stop} service={pairService} fetchedAt={feed.fetchedAt} now={now} />
+          ) : (
+            <p className="text-muted">These two buses are no longer bunched.</p>
+          )}
+        </DialogContent>
+      </Dialog>
+    </AppShell>
+  );
+}
