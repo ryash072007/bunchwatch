@@ -78,44 +78,55 @@ shot(1, "Hook", async () => {
   await expect(page.getByTestId("hero-hook")).toBeVisible();
 });
 
-shot(2, "Dashboard", async () => {
-  await page.getByTestId("cta-primary").click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByTestId("stat-value-0")).toBeVisible();
+shot(2, "Stop board", async () => {
+  await page.getByTestId("open-board").click();
+  await expect(page).toHaveURL(/\/board/);
+  await page.getByTestId("stop-search").pressSequentially("YMCA", { delay: 90 });
+  await page.getByTestId("stop-result-08041").click();
+  await expect(page).toHaveURL(/stop=08041/);
+  await expect(page.getByTestId("replay-badge")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('[data-testid^="svc-"]').first()).toBeVisible();
 });
 
-shot(3, "Riskiest zone", async () => {
-  const row = page.getByTestId("zone-row-Z14");
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  await expect(row).toBeVisible();
+shot(3, "Bunch warning", async () => {
+  // Nothing to do: the replay runs and a service card turns amber when a pair is due together.
+  const bunch = page.locator('[data-testid^="bunch-"]').first();
+  await expect(bunch).toBeVisible({ timeout: 15_000 });
+  await bunch.scrollIntoViewIfNeeded();
+  await expect(bunch).toContainText(/Two buses, \d+ s apart\./);
 });
 
-shot(4, "Ask", async () => {
-  await page.getByTestId("nav-chat").click();
-  await page.getByTestId("chat-input").pressSequentially("What if it doesn't rain on Thursday?", {
-    delay: 35,
+shot(4, "Two on the map", async () => {
+  await page.locator('[data-testid^="bunch-"]').first().click();
+  await expect(page.getByTestId("pair-map")).toBeVisible();
+  await expect(page.getByTestId("pair-gap")).toBeVisible();
+});
+
+shot(5, "First test", async () => {
+  await page.keyboard.press("Escape"); // closes the map
+  await page.getByTestId("nav-fieldtest").click();
+  await expect(page).toHaveURL(/\/fieldtest$/);
+  await expect(page.getByTestId("metric-stops")).toBeVisible();
+  await expect(page.getByTestId("causes")).toBeVisible();
+});
+
+shot(6, "What changed", async () => {
+  await page.getByTestId("run-tab-2").click();
+  await expect(page.getByTestId("run-switch")).toHaveAttribute("data-run", "2");
+  await expect(page.getByTestId("compare")).toBeVisible();
+  await expect(page.getByTestId("rule-change")).toBeVisible();
+});
+
+shot(7, "Close", async () => {
+  await page.getByTestId("nav-board").click(); // the board remembers the stop
+  await expect(page.getByTestId("board")).toBeVisible();
+  await page.getByTestId("mode-live").click();
+  await expect(page.getByTestId("mode-switch")).toHaveAttribute("data-mode", "live");
+  // The live feed answers, or the board says it is unavailable and stays on the replay.
+  await expect(page.locator('[data-testid="live-badge"], [data-testid="live-unavailable"]').first()).toBeVisible({
+    timeout: 10_000,
   });
-  await page.getByTestId("chat-ask").click();
-  // The API answers from its cache, or the page falls back to a canned answer.
-  await expect(page.getByTestId("chat-latest-answer")).not.toBeEmpty({ timeout: 15_000 });
-});
-
-shot(5, "Scan", async () => {
-  await page.getByTestId("nav-upload").click();
-  await page.getByTestId("upload-input").setInputFiles({
-    name: "leaf.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-      "base64",
-    ),
-  });
-  await expect(page.getByTestId("result-title")).toBeVisible();
-  await expect(page.getByTestId("result-confidence")).toBeVisible();
-});
-
-shot(6, "Close", async () => {
-  await page.getByTestId("brand").click();
-  await expect(page.getByTestId("hero-title")).toBeVisible();
+  await expect(page.getByTestId("board")).toBeVisible();
+  await page.getByTestId("board-footer").scrollIntoViewIfNeeded(); // the name and the tagline close the video
+  await expect(page.getByTestId("board-footer")).toBeVisible();
 });
