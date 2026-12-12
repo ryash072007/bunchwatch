@@ -116,6 +116,7 @@ test.describe("Demo", () => {
     await expect(page).toHaveURL(/\/fieldtest$/);
     await expect(page.getByTestId("metric-stops")).toBeVisible();
     await expect(page.getByTestId("causes")).toBeVisible();
+    await expect(page.getByTestId("wrong-example")).toBeVisible();
   });
 
   shot(6, "What changed", async () => {
@@ -186,5 +187,14 @@ test.describe("Tour", () => {
     await expect(tp.getByTestId("tour")).toHaveAttribute("data-step", "1");
     await expect(tp).toHaveURL(new RegExp(TOUR_STEPS[0].path.split("?")[0]));
     await tp.getByTestId("tour-skip").click();
+  });
+
+  test("Field test: a wrong warning from run 1 replays on the board", async () => {
+    await tp.goto("/fieldtest?tour=0");
+    await tp.getByTestId("wrong-example").click();
+    await expect(tp).toHaveURL(/stop=08111/);
+    await expect(tp.getByTestId("wrong-banner")).toContainText("first run warned");
+    await expect(tp.getByTestId("then-65")).toContainText("Run 1's rule");
+    await expect(tp.getByTestId("bunch-65")).toHaveCount(0);
   });
 });

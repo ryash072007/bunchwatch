@@ -2,7 +2,17 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { config } from "@/config";
-import { getReplays, searchStops, type Advice, type Bus, type Load, type Recording, type Service, type Stop } from "@/lib/api";
+import {
+  getReplays,
+  searchStops,
+  type Advice,
+  type Bus,
+  type Load,
+  type Recording,
+  type Service,
+  type Stop,
+  type WrongWarning,
+} from "@/lib/api";
 import {
   etaNow,
   letThisOneGo,
@@ -122,6 +132,21 @@ function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: num
   );
 }
 
+/** A replay of a warning an earlier run got wrong, and what the field test measured. */
+function WrongBanner({ w }: { w: WrongWarning }) {
+  const real = w.real_gap_s != null ? Math.round(w.real_gap_s / 60) : null;
+  return (
+    <div className="hp-card mb-5 max-w-[46em] border-dashed p-4" data-testid="wrong-banner">
+      <p className="hp-label">A wrong warning from the first run</p>
+      <p className="mt-2 text-[15px]">
+        The first run warned that two {w.svc}s here would arrive together. They didn&apos;t:
+        {real != null ? ` the second came about ${real} min after the first.` : " they came further apart."} The 90 s rule
+        from the second run gives no warning for this pair.
+      </p>
+    </div>
+  );
+}
+
 /** "Sat 12 Dec, 7:53 pm", Singapore time: when the replayed reply was recorded. */
 function recordedAt(iso: string) {
   return new Intl.DateTimeFormat("en-SG", {
@@ -140,7 +165,19 @@ function adviceLine(advice: Advice, load2: Load | null) {
   return "Same crowd on both: take the first.";
 }
 
-function ServiceCard({ s, fetchedAt, now, onOpen }: { s: Service; fetchedAt: number; now: number; onOpen: () => void }) {
+function ServiceCard({
+  s,
+  fetchedAt,
+  now,
+  onOpen,
+  then = null,
+}: {
+  s: Service;
+  fetchedAt: number;
+  now: number;
+  onOpen: () => void;
+  then?: WrongWarning | null;
+}) {
   const b = s.bunch;
   // The amber warning already gives the advice for a bunched pair; this is for the rest.
   const go = b ? null : letThisOneGo(s.buses);
@@ -155,6 +192,15 @@ function ServiceCard({ s, fetchedAt, now, onOpen }: { s: Service; fetchedAt: num
         <h2 className="font-display text-[34px] leading-none font-bold tracking-[.02em]">{s.svc}</h2>
         {s.operator && <span className="font-mono text-[11px] text-muted">{s.operator}</span>}
       </div>
+      {then && then.then_gap != null && !b && (
+        <p
+          className="rounded-btn border border-dashed border-[var(--card-border)] px-3 py-2 text-sm text-muted"
+          data-testid={`then-${s.svc}`}
+        >
+          <span className="block font-semibold text-ink">Run 1&apos;s rule: two buses, {then.then_gap} s apart.</span>
+          The current rule stays quiet here.
+        </p>
+      )}
       {b && (
         <button
           type="button"
@@ -280,10 +326,10 @@ export function Board() {
         </div>
       )}
 
-      {!live && recordings.length > 1 && (
+      {!live && recordings.filter((r) => r.kind === "bunch").length > 1 && (
         <div className="mb-5 flex flex-wrap items-center gap-2" data-testid="replay-chips">
           <span className="text-sm text-muted">Recorded moments:</span>
-          {recordings.map((r) => (
+          {recordings.filter((r) => r.kind === "bunch").map((r) => (
             <button
               key={r.id}
               type="button"
@@ -314,10 +360,19 @@ export function Board() {
         <p className="text-muted" data-testid="board-loading">Loading the board</p>
       )}
 
+      {data?.recording && feed.shown === "replay" && <WrongBanner w={data.recording} />}
+
       {data && (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]" data-testid="board">
           {data.services.map((s) => (
-            <ServiceCard key={s.svc} s={s} fetchedAt={feed.fetchedAt} now={now} onOpen={() => setOpen(s.svc)} />
+            <ServiceCard
+              key={s.svc}
+              s={s}
+              fetchedAt={feed.fetchedAt}
+              now={now}
+              onOpen={() => setOpen(s.svc)}
+              then={feed.shown === "replay" && data.recording?.svc === s.svc ? data.recording : null}
+            />
           ))}
           {data.services.length === 0 && <p className="text-muted">No services are running at this stop right now.</p>}
         </div>
