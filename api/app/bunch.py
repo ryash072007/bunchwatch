@@ -86,9 +86,11 @@ RULES = {
     "gap90+atstop": _variant(gap_s=90, min_lead_s=-60),
     "gap60": _variant(gap_s=60),
 }
-# v2: warn only when the feed predicts the pair within 90 s. On Saturday's first run, most
-# wrong warnings were pairs predicted 95 to 119 s apart that came more than 2 minutes apart.
-RULES["v2"] = RULES["gap90"]
+# v2: warn only when the feed predicts the pair within 90 s, and keep warning while the
+# first bus is at the stop (its ETA down to a minute past due). Over all 6.9 h of Saturday's
+# first run, most wrong warnings were pairs predicted 95 to 119 s apart that came more than
+# 2 minutes apart, and many missed bunches had a first bus still listed just after its ETA.
+RULES["v2"] = RULES["gap90+atstop"]
 CURRENT = "v2"
 
 

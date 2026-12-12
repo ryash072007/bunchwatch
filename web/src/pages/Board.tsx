@@ -140,8 +140,8 @@ function WrongBanner({ w }: { w: WrongWarning }) {
       <p className="hp-label">A wrong warning from the first run</p>
       <p className="mt-2 text-[15px]">
         The first run warned that two {w.svc}s here would arrive together. They didn&apos;t:
-        {real != null ? ` the second came about ${real} min after the first.` : " they came further apart."} The 90 s rule
-        from the second run gives no warning for this pair.
+        {real != null ? ` the second came about ${real} min after the first.` : " they came further apart."} The rule from
+        the second run gives no warning for this pair.
       </p>
     </div>
   );

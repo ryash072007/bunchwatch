@@ -1,10 +1,53 @@
 {
   "pending": true,
-  "change": null,
+  "change": "Warn only when the two buses are predicted within 90 s of each other, down from 2 minutes, and keep the warning while the first bus is at the stop.",
   "runs": [
-    {"key": "run1", "label": "First run", "pending": true, "rule": "v1",
-     "rule_text": "Warn when a service's next two buses are due within 2 minutes of each other and the first is under 10 minutes away.",
-     "stops": 10, "hours": null, "window": null, "warnings": null, "real": null, "false": null,
-     "missed": null, "precision": null, "recall": null, "causes": []}
+    {
+      "key": "run1",
+      "label": "First run",
+      "pending": false,
+      "rule": "v1",
+      "rule_text": "Warn when a service's next two buses are due within 2 minutes of each other and the first is under 10 minutes away.",
+      "stops": 10,
+      "hours": 6.9,
+      "window": "Sat 12 Dec, 4:36 pm to 11:30 pm",
+      "warnings": 338,
+      "real": 204,
+      "false": 134,
+      "missed": 112,
+      "precision": 0.604,
+      "recall": 0.646,
+      "causes": [
+        {
+          "cause": "The buses came 2 to 3 min apart",
+          "count": 85
+        },
+        {
+          "cause": "They came 3 to 5 min apart",
+          "count": 29
+        },
+        {
+          "cause": "They came more than 5 min apart",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "key": "run2",
+      "label": "Second run",
+      "pending": true,
+      "rule": "v2",
+      "rule_text": "Warn when the next two buses are due within 90 s of each other, and keep warning while the first is at the stop.",
+      "stops": 10,
+      "hours": null,
+      "window": null,
+      "warnings": null,
+      "real": null,
+      "false": null,
+      "missed": null,
+      "precision": null,
+      "recall": null,
+      "causes": []
+    }
   ]
 }

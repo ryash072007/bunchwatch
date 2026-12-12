@@ -10,3 +10,4 @@ __pycache__/
 fieldtest/data/*/raw.jsonl
 fieldtest/data/bus_routes.json
 fieldtest/data/*.err
+fieldtest/data/*.out

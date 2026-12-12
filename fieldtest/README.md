@@ -23,9 +23,22 @@ live Bus Arrival feed. Nothing here is simulated: every number comes from `data/
 | Run | When (SGT) | Rule | Notes |
 |---|---|---|---|
 | run1-v1 | Sat 12 Dec, 16:36 to 23:30 | v1: warn if the next two buses are due within 120 s | live |
-| run2-v2 | Sun 13 Dec, 10:00 to 19:00 | v2: warn if they are due within 90 s | live, fresh data |
+| run2-v2 | Sun 13 Dec, 10:00 to 19:00 | v2: warn if they are due within 90 s, and keep warning while the first bus is at the stop (ETA down to -60 s) | live, fresh data |
 
-v2 was chosen from run 1's first hour by replaying candidate rules over the recorded
-replies (`evaluate.py run1-v1 --rule NAME`): most wrong warnings were pairs predicted 95 to
-119 s apart that arrived more than 2 minutes apart. Run 2 tests v2 on data it was not
-tuned on.
+v2 was chosen by replaying candidate rules over all of run 1's recorded replies
+(`evaluate.py run1-v1 --rule NAME`, 6.9 h, 316 real bunches):
+
+| Rule | Warnings | Right | Precision | Recall |
+|---|---|---|---|---|
+| v1 (live) | 338 | 204 | 0.604 | 0.646 |
+| gap90 | 282 | 188 | 0.667 | 0.595 |
+| persist | 289 | 184 | 0.637 | 0.582 |
+| gap90+persist | 267 | 180 | 0.674 | 0.570 |
+| gap90+atstop | 308 | 206 | 0.669 | 0.652 |
+| gap60 | 252 | 179 | 0.710 | 0.566 |
+
+After the first hour gap90 looked best (same catches, fewer wrong warnings), but over the
+full run it caught 16 fewer bunches. gap90+atstop fixes the two main faults at once: most
+wrong warnings were pairs predicted 95 to 119 s apart that came more than 2 minutes apart,
+and many missed bunches had a first bus still listed just after its ETA. Run 2 tests it on
+data it was not tuned on.
