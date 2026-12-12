@@ -13,5 +13,8 @@
     "build": "pip install -r requirements.txt",
     "start": "uvicorn app.main:app --host 0.0.0.0 --port $PORT",
     "health_path": "/api/health"
+  },
+  "secret_env": {
+    "LTA_ACCOUNT_KEY": "lta"
   }
 }
