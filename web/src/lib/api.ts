@@ -44,6 +44,8 @@ export interface Bunch {
   mon1: number | boolean | null;
   mon2: number | boolean | null;
   advice: Advice;
+  /** The predicted gap at each poll in the current run of warnings, oldest first. */
+  history?: { ago_s: number; gap: number }[];
 }
 
 export interface Service {
