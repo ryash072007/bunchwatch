@@ -25,6 +25,7 @@ from pathlib import Path
 import detect
 
 here = Path(__file__).parent
+LEAD_S = 30  # a warning only counts if it came at least one poll before the first bus
 
 
 def ts(s: str) -> datetime:
@@ -116,9 +117,11 @@ def main() -> None:
     if a.rule:  # replay a rule over the recorded replies
         flags = []
         for (stop, svc), seq in polls.items():
+            prev = None
             for t, _e, s in seq:
-                if s and (f := detect.RULES[a.rule](s, t)):
+                if s and (f := detect.RULES[a.rule](s, t, prev)):
                     flags.append({"t": t.isoformat(), "stop": stop, "svc": svc, **f})
+                prev = (s, t) if s else None
         flags.sort(key=lambda f: f["t"])
         rule = a.rule
     else:
@@ -126,62 +129,59 @@ def main() -> None:
         rule = meta["detector"]
 
     arr = {k: arrivals(v) for k, v in polls.items()}
-    # Real bunches: consecutive real arrivals within gap.
-    real = []
+    # Score by bus pair. The lead bus of a flag raised at time t is the first bus of that
+    # service to arrive after t (the head of the list is always the next bus to come).
+    # A pair is warned if any flag named it at least LEAD_S before its first bus arrived.
+    # Keyed by the lead's index, not its time: two buses that both pass between the same
+    # pair of polls share an arrival time, and they are exactly the tightest bunches.
+    pairs = {}  # (stop, svc, index of lead arrival) -> {"t", "gap", "warned"}
     for (stop, svc), xs in arr.items():
         ok = [x for x in xs if x[3] == "arrived"]
-        for p, q in zip(ok, ok[1:], strict=False):
-            g = (q[0] - p[0]).total_seconds()
-            if g <= a.gap:
-                real.append({"stop": stop, "svc": svc, "t": p[0], "gap": g})
-
-    eps = episodes(flags)
-    results = []
-    for ep in eps:
-        xs = [x for x in arr.get((ep["stop"], ep["svc"]), []) if x[3] == "arrived"]
-        # the arrival closest to the time the lead bus was due (within 6 minutes)
-        cand = [(abs((x[0] - ep["due"]).total_seconds()), i) for i, x in enumerate(xs)]
-        cand = [c for c in cand if c[0] <= 360]
-        f0 = ep["flags"][0]
-        if not cand:
-            verdict, gap = "unverified", None
-        else:
-            i = min(cand)[1]
-            if i + 1 >= len(xs):
-                verdict, gap = "unverified", None
-            else:
-                gap = (xs[i + 1][0] - xs[i][0]).total_seconds()
-                verdict = "real" if gap <= a.gap else "false"
-        results.append({"stop": ep["stop"], "svc": ep["svc"], "first": ep["first"].isoformat(),
-                        "flags": ep["n"], "pred_gap": f0["gap"], "mon": [f0.get("mon1"), f0.get("mon2")],
-                        "verdict": verdict, "actual_gap": gap})
-    # Missed: real bunches with no episode flagged at least 60 s before the first bus arrived.
-    missed = 0
-    for rb in real:
-        hit = any(ep["stop"] == rb["stop"] and ep["svc"] == rb["svc"]
-                  and abs((ep["due"] - rb["t"]).total_seconds()) <= 360
-                  and (rb["t"] - ep["first"]).total_seconds() >= 60 for ep in eps)
-        missed += not hit
-
+        for i, (p, q) in enumerate(zip(ok, ok[1:], strict=False)):
+            pairs[(stop, svc, i)] = {"t": p[0], "gap": (q[0] - p[0]).total_seconds(), "warned": False}
+    flags_by = collections.defaultdict(list)
+    for f in flags:
+        flags_by[(f["stop"], f["svc"])].append(ts(f["t"]))
+    unverified = 0
+    for (stop, svc), times_ in flags_by.items():
+        ok = [x[0] for x in arr.get((stop, svc), []) if x[3] == "arrived"]
+        named = set()
+        for t in times_:
+            i = next((k for k, x in enumerate(ok) if x > t), None)
+            if i is None or (stop, svc, i) not in pairs:
+                unverified += 1
+                continue
+            if (ok[i] - t).total_seconds() >= LEAD_S:
+                named.add(i)
+        for lead in named:
+            pairs[(stop, svc, lead)]["warned"] = True
+    warned = [v for v in pairs.values() if v["warned"]]
+    realp = [v for v in pairs.values() if v["gap"] <= a.gap]
+    hit = [v for v in warned if v["gap"] <= a.gap]
+    near = [v for v in warned if a.gap < v["gap"] <= a.gap + 60]
+    missed = len(realp) - len(hit)
+    results = [{"stop": k[0], "svc": k[1], "lead": v["t"].isoformat(), "gap": v["gap"]}
+               for k, v in pairs.items() if v["warned"]]
     times = [t for v in poll_times.values() for t in v]
     hours = (max(times) - min(times)).total_seconds() / 3600 if times else 0
-    c = collections.Counter(r["verdict"] for r in results)
-    judged = c["real"] + c["false"]
     summary = {"run": a.run, "rule": rule, "replayed": bool(a.rule), "stops": len(poll_times),
                "polls": sum(len(v) for v in poll_times.values()), "errors": errors,
                "start": min(times).isoformat() if times else None,
                "end": max(times).isoformat() if times else None, "hours": round(hours, 2),
                "arrivals": sum(1 for xs in arr.values() for x in xs if x[3] == "arrived"),
                "vanished": sum(1 for xs in arr.values() for x in xs if x[3] == "vanished"),
-               "real_bunches": len(real), "warnings": len(results), "verdicts": dict(c),
-               "precision": round(c["real"] / judged, 3) if judged else None,
-               "caught": len(real) - missed, "missed": missed,
-               "recall": round((len(real) - missed) / len(real), 3) if real else None}  # fmt: skip
+               "pairs": len(pairs), "real_bunches": len(realp), "warned_pairs": len(warned),
+               "warned_real": len(hit), "warned_false": len(warned) - len(hit),
+               "false_within_60s_of_threshold": len(near), "unverified_flags": unverified,
+               "precision": round(len(hit) / len(warned), 3) if warned else None,
+               "caught": len(hit), "missed": missed,
+               "recall": round(len(hit) / len(realp), 3) if realp else None}  # fmt: skip
     print(json.dumps(summary, indent=2))
     if a.json:
-        Path(a.json).write_text(json.dumps({"summary": summary, "episodes": results,
-                                            "real": [{**r, "t": r["t"].isoformat()} for r in real]},
-                                           indent=1), "utf-8")
+        miss = [{"stop": k[0], "svc": k[1], "lead": v["t"].isoformat(), "gap": v["gap"]}
+                for k, v in pairs.items() if v["gap"] <= a.gap and not v["warned"]]
+        Path(a.json).write_text(json.dumps({"summary": summary, "warned_pairs": results,
+                                            "missed_pairs": miss}, indent=1), "utf-8")
 
 
 if __name__ == "__main__":

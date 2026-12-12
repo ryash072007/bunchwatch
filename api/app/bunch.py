@@ -29,24 +29,69 @@ def advice(load1: str | None, load2: str | None) -> str:
     return "wait" if r2 < r1 else "first"
 
 
-def v1(service: dict[str, Any], now: datetime) -> dict[str, Any] | None:
-    """Flag when NextBus and NextBus2 are due within GAP_S of each other."""
+Prev = tuple[dict[str, Any], datetime] | None  # the same service at this stop one poll earlier
+
+
+def _pair(service: dict[str, Any], now: datetime) -> tuple[float, float] | None:
+    ea = eta_s(service.get("NextBus"), now)
+    eb = eta_s(service.get("NextBus2"), now)
+    if ea is None or eb is None:
+        return None
+    return ea, eb
+
+
+def v1(service: dict[str, Any], now: datetime, prev: Prev = None, gap_s: float = GAP_S,
+       persist: bool = False, min_lead_s: float = 0) -> dict[str, Any] | None:  # fmt: skip
+    """Flag when NextBus and NextBus2 are due within ``gap_s`` of each other.
+
+    With ``persist``, the previous poll must also have shown the same lead bus within GAP_S
+    of the one behind it, so a pair that only touches the threshold once is not flagged.
+    """
     a, b = service.get("NextBus") or {}, service.get("NextBus2") or {}
-    ea, eb = eta_s(a, now), eta_s(b, now)
-    if ea is None or eb is None or not (0 <= ea <= HORIZON_S):
+    pair = _pair(service, now)
+    if pair is None or not (min_lead_s <= pair[0] <= HORIZON_S):
         return None
+    ea, eb = pair
     gap = eb - ea
-    if gap > GAP_S:
+    if gap > gap_s:
         return None
+    if persist:
+        if prev is None:
+            return None
+        before = _pair(prev[0], prev[1])
+        if before is None:
+            return None
+        same_lead = abs((prev[1].timestamp() + before[0]) - (now.timestamp() + ea)) <= 60
+        if not same_lead or before[1] - before[0] > GAP_S:
+            return None
     return {"eta1": round(ea), "eta2": round(eb), "gap": round(gap),
             "load1": a.get("Load"), "load2": b.get("Load"),
             "mon1": a.get("Monitored"), "mon2": b.get("Monitored"),
             "advice": advice(a.get("Load"), b.get("Load"))}  # fmt: skip
 
 
-RULES = {"v1": v1}
-CURRENT = "v1"
+def _variant(**kw: Any):  # noqa: ANN202
+    def rule(service: dict[str, Any], now: datetime, prev: Prev = None) -> dict[str, Any] | None:
+        return v1(service, now, prev, **kw)
+
+    return rule
 
 
-def detect(service: dict[str, Any], now: datetime, rule: str = CURRENT) -> dict[str, Any] | None:
-    return RULES[rule](service, now)
+# Candidates tried against run 1's recordings (see fieldtest/README.md).
+RULES = {
+    "v1": v1,
+    "gap90": _variant(gap_s=90),
+    "persist": _variant(persist=True),
+    "gap90+persist": _variant(gap_s=90, persist=True),
+    "gap90+atstop": _variant(gap_s=90, min_lead_s=-60),
+    "gap60": _variant(gap_s=60),
+}
+# v2: warn only when the feed predicts the pair within 90 s. On Saturday's first run, most
+# wrong warnings were pairs predicted 95 to 119 s apart that came more than 2 minutes apart.
+RULES["v2"] = RULES["gap90"]
+CURRENT = "v2"
+
+
+def detect(service: dict[str, Any], now: datetime, prev: Prev = None,
+           rule: str = CURRENT) -> dict[str, Any] | None:  # fmt: skip
+    return RULES[rule](service, now, prev)

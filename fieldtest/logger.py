@@ -17,12 +17,18 @@ STOPS = "08041,08031,08057,04121,02049,08069,04179,08111,08121,08138"
 ap = argparse.ArgumentParser()
 ap.add_argument("run")
 ap.add_argument("--until", required=True)
+ap.add_argument("--start", help="wait until this time before the first poll")
 ap.add_argument("--every", type=float, default=30)
 ap.add_argument("--detector", default="v1")
 ap.add_argument("--stops", default=STOPS)
 a = ap.parse_args()
 until = datetime.fromisoformat(a.until)
-detector = getattr(detect, a.detector)
+detector = detect.RULES[a.detector]
+prev: dict[tuple[str, str], tuple[dict, datetime]] = {}
+if a.start:
+    wait = (datetime.fromisoformat(a.start) - datetime.now(timezone.utc)).total_seconds()
+    if wait > 0:
+        time.sleep(wait)
 out = Path(__file__).parent / "data" / a.run
 out.mkdir(parents=True, exist_ok=True)
 raw, flags = open(out / "raw.jsonl", "a", encoding="utf-8"), open(out / "flags.jsonl", "a", encoding="utf-8")
@@ -40,7 +46,9 @@ while datetime.now(timezone.utc) < until:
             continue
         raw.write(json.dumps({"t": now.isoformat(), "stop": stop, "services": d.get("Services", [])}) + "\n")
         for svc in d.get("Services", []):
-            f = detector(svc, now)
+            key = (stop, svc["ServiceNo"])
+            f = detector(svc, now, prev.get(key))
+            prev[key] = (svc, now)
             if f:
                 flags.write(json.dumps({"t": now.isoformat(), "stop": stop, "svc": svc["ServiceNo"], **f}) + "\n")
     raw.flush(); flags.flush()
