@@ -1,41 +1,94 @@
-"""The template's API: a health check and one question endpoint."""
+"""Bunchwatch API: stop search, arrivals (live or replay) with the bunch warning, and the field test results."""
 
 from __future__ import annotations
 
+import json
 import os
+from datetime import UTC, datetime
+from functools import cache
+from pathlib import Path
+from typing import Any, Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
 
-from . import llm
+from . import bunch, lta, replay
 
-app = FastAPI(title="hackpilot app")
+DATA = Path(__file__).parent / "data"
+app = FastAPI(title="bunchwatch")
 
 origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-)
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET"], allow_headers=["*"])
 
 
-class AskIn(BaseModel):
-    question: str = Field(min_length=1, max_length=2000)
+@cache
+def stops() -> list[dict[str, Any]]:
+    return json.loads((DATA / "stops.json").read_text("utf-8"))
 
 
-class AskOut(BaseModel):
-    answer: str
-    cached: bool
+@cache
+def stops_by_code() -> dict[str, dict[str, Any]]:
+    return {s["code"]: s for s in stops()}
 
 
 @app.get("/api/health")
 def health() -> dict[str, object]:
-    return {"status": "ok", "model": llm.MODEL, "llm": llm.has_credentials()}
+    return {"status": "ok", "live": lta.has_key(), "rule": bunch.CURRENT,
+            "replay_stop": replay.load()["stop"]}  # fmt: skip
 
 
-@app.post("/api/ask")
-def ask(body: AskIn) -> AskOut:
-    text, cached = llm.answer(body.question)
-    return AskOut(answer=text, cached=cached)
+@app.get("/api/stops")
+def search(q: str = Query("", max_length=60), limit: int = 8) -> list[dict[str, Any]]:
+    q = q.strip().lower()
+    if not q:
+        return []
+    exact = [s for s in stops() if s["code"] == q]
+    hits = [s for s in stops() if q in s["name"].lower() or q in s["road"].lower()]
+    return (exact + hits)[:limit]
+
+
+def _bus(b: dict[str, Any], now: datetime) -> dict[str, Any] | None:
+    e = bunch.eta_s(b, now)
+    if e is None:
+        return None
+    lat, lon = float(b.get("Latitude") or 0), float(b.get("Longitude") or 0)
+    return {"eta_s": round(e), "load": b.get("Load") or None, "type": b.get("Type") or None,
+            "monitored": bool(b.get("Monitored")), "lat": lat or None, "lon": lon or None}  # fmt: skip
+
+
+@app.get("/api/arrivals")
+def arrivals(stop: str, mode: Literal["live", "replay"] = "replay", at: float = 0) -> dict[str, Any]:
+    info = stops_by_code().get(stop)
+    if info is None:
+        raise HTTPException(404, "unknown stop")
+    if mode == "replay":
+        got = replay.frame(stop, at)
+        if got is None:
+            raise HTTPException(404, "no replay for this stop")
+        now, data = got
+    else:
+        if not lta.has_key():
+            raise HTTPException(503, "live feed not configured")
+        try:
+            data = lta.bus_arrival(stop)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(502, f"LTA feed error: {type(e).__name__}") from e
+        now = datetime.now(UTC)
+    services = []
+    for s in data.get("Services", []):
+        buses = [x for k in ("NextBus", "NextBus2", "NextBus3") if (x := _bus(s.get(k) or {}, now))]
+        services.append({"svc": s["ServiceNo"], "operator": s.get("Operator"), "buses": buses,
+                         "bunch": bunch.detect(s, now)})  # fmt: skip
+    services.sort(key=lambda s: (s["bunch"] is None, _svc_key(s["svc"])))
+    return {"stop": info, "mode": mode, "t": now.isoformat(), "rule": bunch.CURRENT, "services": services}
+
+
+def _svc_key(svc: str) -> tuple[int, str]:
+    digits = "".join(c for c in svc if c.isdigit())
+    return (int(digits) if digits else 9999, svc)
+
+
+@app.get("/api/fieldtest")
+def fieldtest() -> dict[str, Any]:
+    f = DATA / "fieldtest.json"
+    return json.loads(f.read_text("utf-8")) if f.exists() else {"runs": []}

@@ -1,0 +1,10 @@
+{
+  "pending": true,
+  "change": null,
+  "runs": [
+    {"key": "run1", "label": "First run", "pending": true, "rule": "v1",
+     "rule_text": "Warn when a service's next two buses are due within 2 minutes of each other and the first is under 10 minutes away.",
+     "stops": 10, "hours": null, "window": null, "warnings": null, "real": null, "false": null,
+     "missed": null, "precision": null, "recall": null, "causes": []}
+  ]
+}
