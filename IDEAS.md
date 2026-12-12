@@ -15,7 +15,7 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 
 | # | Idea | From | Impact | Effort | Risk | Total | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Gap history on the pair map: how the gap between the two buses shrank over the last few minutes | Opus | 4 | 4 | 4 | 12 | todo |
+| 1 | Gap history on the pair map: how the gap between the two buses shrank over the last few minutes | Opus | 4 | 4 | 4 | 12 | landed (preview fe43oo8b8, demo 10/10) |
 | 2 | Where buses bunch: services and stops that bunched most in run 1, from the recorded arrivals | Opus | 4 | 3 | 4 | 11 | todo |
 | 3 | Open a field-test warning on the board: a wrong or missed warning replays on the stop board | Opus | 5 | 2 | 3 | 10 | todo |
 | 4 | Let this one go: a line on a card when a later bus on that service has more room ("Best bet" / "Boarding verdict") | Subq Savant (free), DeepSeek | 4 | 5 | 4 | 13 | landed (preview 2vabrtcxr, demo 10/10) |
