@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { config } from "@/config";
 import { Scene } from "@/scene/Scene";
+import { About } from "@/ui/About";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { TourButton } from "@/ui/Tour";
 
 export const NAV = [
   { to: "/", label: "Home", testid: "nav-home" },
   { to: "/board", label: "Board", testid: "nav-board" },
-  { to: "/fieldtest", label: "Field test", testid: "nav-fieldtest" },
 ];
 
 /** The name and the nav links, shared by every screen. */
@@ -29,6 +29,7 @@ export function Header({ className = "" }: { className?: string }) {
             {l.label}
           </NavLink>
         ))}
+        <About />
       </nav>
       <span className="hp-live ml-auto hidden sm:inline-flex" data-testid="live-label">
         {config.live}

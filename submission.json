@@ -1,0 +1,8 @@
+{
+  "tested": [
+    "I ran the app against the live feed for 6.9 hours on Saturday 12 December, at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah, and logged every warning. A bus counted as arrived when it dropped off the front of its service's list, and two arrivals of the same service within 2 minutes counted as a real bunch. There were 316 of those, and service 190 alone made 153 of them.",
+    "The first rule warned 338 times and 204 of those were right (60%). It caught 204 of the 316 bunches (65%). Most wrong warnings were pairs the feed put 95 to 119 seconds apart that came 2 to 3 minutes apart, and many missed bunches had the first bus still listed just after its arrival time.",
+    "I replayed six rules over the same recording and kept the one that fixed both: warn only when the pair is due within 90 seconds, and keep warning while the first bus is at the stop. On Saturday's recording it was right 67% of the time and caught 65%.",
+    "TODO: what the second run measured on fresh data on Sunday 13 December, with its two numbers."
+  ]
+}

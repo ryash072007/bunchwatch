@@ -18,41 +18,36 @@ export interface TourStep {
 export type Side = "below" | "above" | "right" | "left";
 
 /**
- * Starts on the replay: run 1 of the field test recorded this at YMCA, Orchard Road,
- * on Sat 12 Dec 2026 from 7:53 pm. Both 65s really arrived within 90 s of each other.
+ * Starts on the replay of Saturday 12 Dec, 7:53 pm at YMCA (service 65), then the pair
+ * map, another busy moment (SMU, service 16) and Live. Only using the app: no notes on
+ * how it was built or tested (playbook/WRITING.md, "The product talks to its user").
  */
 export const TOUR_STEPS: TourStep[] = [
   {
     path: "/board?stop=08041",
     target: '[data-testid^="bunch-"]',
     place: "right",
-    title: "A real moment at YMCA",
-    body: "This is a recording of the live feed at YMCA on Orchard Road, Saturday 12 December at 7:53 pm. Two 65s are due together and the first has standing room only. Tap the amber warning.",
+    title: "Two 65s at once",
+    body: "Saturday 7:53 pm at YMCA on Orchard Road, replayed. Two 65s are due together and the first has standing room only. Tap the amber warning.",
   },
   {
     path: "/board?stop=08041",
-    target: '[data-testid="pair-fieldtest"]',
+    target: '[data-slot="dialog-close"]',
     place: "right",
     title: "The pair on the map",
-    body: "Both buses closing on the stop, and how the gap between them closed over the last few minutes. I checked every warning like this against the buses that actually turned up. Tap the link to see how.",
-  },
-  {
-    path: "/fieldtest",
-    target: '[data-testid="run-tab-2"]',
-    title: "The field test",
-    body: "The first run logged every warning at ten busy stops and matched each one to the buses that arrived. Tap Second run to see what I changed.",
-  },
-  {
-    path: "/fieldtest",
-    target: '[data-testid="nav-board"]',
-    title: "Back to YMCA",
-    body: "That was all recorded. Tap Board to go back to the stop.",
+    body: "Both buses closing on the stop, and how the gap between them shrank. Close the map when you're done.",
   },
   {
     path: "/board?stop=08041",
+    target: '[data-testid="replay-chip-2-smu-16"]',
+    title: "Another busy moment",
+    body: "Saturday 4:53 pm at SMU on Stamford Road, where two 16s came together. Tap it to see that stop.",
+  },
+  {
+    path: "/board",
     target: '[data-testid="mode-live"]',
     title: "Now, live",
-    body: "Switch to Live to see the buses at YMCA right now. Buses run from about 5:30 am to midnight, Singapore time.",
+    body: "Switch to Live to see the buses at this stop right now. Buses run from about 5:30 am to midnight, Singapore time.",
   },
 ];
 

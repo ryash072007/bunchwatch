@@ -1,4 +1,4 @@
-"""Bunchwatch API: stop search, arrivals (live or replay) with the bunch warning, and the field test results."""
+"""Bunchwatch API: stop search, and arrivals (live or replay) with the bunch warning."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def replays() -> list[dict[str, Any]]:
     """The recorded moments a judge can pick from, default first."""
     by_code = stops_by_code()
     return [{"id": r["id"], "svc": r.get("svc"), "stop": by_code.get(r["stop"]),
-             "kind": r.get("kind", "bunch"), "play_from": r.get("play_from") or r["frames"][0]["t"]}
+             "play_from": r.get("play_from") or r["frames"][0]["t"]}
             for r in replay.recordings()]  # fmt: skip
 
 
@@ -96,21 +96,9 @@ def arrivals(
         elif mode == "live":
             _live_history.pop((stop, svc["svc"]), None)  # the run of warnings is broken
     services.sort(key=lambda s: (s["bunch"] is None, _svc_key(s["svc"])))
-    recording = _recording(rec, data, now) if mode == "replay" else None
     return {"stop": info, "mode": mode, "t": now.isoformat(), "rule": bunch.CURRENT,
-            "rec": rec if mode == "replay" else None, "recording": recording,
-            "services": services}  # fmt: skip
+            "rec": rec if mode == "replay" else None, "services": services}  # fmt: skip
 
-
-def _recording(rec: str | None, data: dict[str, Any], now: datetime) -> dict[str, Any] | None:
-    """For a wrong warning from an earlier run: what that run's rule says at this moment."""
-    r = next((x for x in replay.recordings() if x["id"] == rec), None)
-    if r is None or r.get("kind") != "wrong" or not r.get("then_rule"):
-        return None
-    s = next((x for x in data.get("Services", []) if x["ServiceNo"] == r["svc"]), None)
-    then = bunch.RULES[r["then_rule"]](s, now) if s else None
-    return {"kind": "wrong", "svc": r["svc"], "then_rule": r["then_rule"], "run": r.get("run"),
-            "real_gap_s": r.get("real_gap_s"), "then_gap": then["gap"] if then else None}  # fmt: skip
 
 
 HISTORY_MIN = 10
@@ -139,9 +127,3 @@ def _history(
 def _svc_key(svc: str) -> tuple[int, str]:
     digits = "".join(c for c in svc if c.isdigit())
     return (int(digits) if digits else 9999, svc)
-
-
-@app.get("/api/fieldtest")
-def fieldtest() -> dict[str, Any]:
-    f = DATA / "fieldtest.json"
-    return json.loads(f.read_text("utf-8")) if f.exists() else {"runs": []}

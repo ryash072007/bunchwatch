@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { config } from "@/config";
 import {
@@ -11,7 +11,6 @@ import {
   type Recording,
   type Service,
   type Stop,
-  type WrongWarning,
 } from "@/lib/api";
 import {
   etaNow,
@@ -140,31 +139,12 @@ function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: num
   );
 }
 
-/** A replay of a warning an earlier run got wrong, and what the field test measured. */
-function WrongBanner({ w }: { w: WrongWarning }) {
-  const real = w.real_gap_s != null ? Math.round(w.real_gap_s / 60) : null;
-  return (
-    <div className="hp-card mb-5 max-w-[46em] border-dashed p-4" data-testid="wrong-banner">
-      <p className="hp-label">A wrong warning from the first run</p>
-      <p className="mt-2 text-[15px]">
-        The first run warned that two {w.svc}s here would arrive together. They didn&apos;t:
-        {real != null ? ` the second came about ${real} min after the first.` : " they came further apart."} The rule from
-        the second run gives no warning for this pair.
-      </p>
-    </div>
-  );
-}
-
-/** "Sat 12 Dec, 7:53 pm", Singapore time: when the replayed reply was recorded. */
-function recordedAt(iso: string) {
-  return new Intl.DateTimeFormat("en-SG", {
-    timeZone: "Asia/Singapore",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
+/** "Saturday 7:53 pm", Singapore time: the moment a replay plays back. */
+function momentAt(iso: string) {
+  const d = new Date(iso);
+  const day = new Intl.DateTimeFormat("en-SG", { timeZone: "Asia/Singapore", weekday: "long" }).format(d);
+  const time = new Intl.DateTimeFormat("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }).format(d);
+  return `${day} ${time}`;
 }
 
 function adviceLine(advice: Advice, load2: Load | null) {
@@ -178,13 +158,11 @@ function ServiceCard({
   fetchedAt,
   now,
   onOpen,
-  then = null,
 }: {
   s: Service;
   fetchedAt: number;
   now: number;
   onOpen: () => void;
-  then?: WrongWarning | null;
 }) {
   const b = s.bunch;
   // The amber warning already gives the advice for a bunched pair; this is for the rest.
@@ -200,15 +178,6 @@ function ServiceCard({
         <h2 className="font-display text-[34px] leading-none font-bold tracking-[.02em]">{s.svc}</h2>
         {s.operator && <span className="font-mono text-[11px] text-muted">{s.operator}</span>}
       </div>
-      {then && then.then_gap != null && !b && (
-        <p
-          className="rounded-btn border border-dashed border-[var(--card-border)] px-3 py-2 text-sm text-muted"
-          data-testid={`then-${s.svc}`}
-        >
-          <span className="block font-semibold text-ink">Run 1&apos;s rule: two buses, {then.then_gap} s apart.</span>
-          The current rule stays quiet here.
-        </p>
-      )}
       {b && (
         <button
           type="button"
@@ -268,7 +237,7 @@ export function Board() {
     }
   }, [stop, setParams]);
 
-  // The tour starts on the recording with nothing open.
+  // The tour starts on the replay with nothing open.
   useEffect(() => {
     const reset = () => {
       setLive(false);
@@ -314,10 +283,17 @@ export function Board() {
           <ModeSwitch live={live} onChange={setLive} />
           {feed.shown === "replay" && data && (
             <span className="hp-chip" data-on="true" data-testid="replay-badge">
-              Replay
-              <span className="font-normal text-muted" data-testid="replay-when">
-                recorded {recordedAt(data.t)}
+              <span data-testid="replay-when">
+                {momentAt(data.t)} at {data.stop.name}
               </span>
+              <button
+                type="button"
+                onClick={() => setLive(true)}
+                className="font-semibold text-accent underline-offset-4 hover:underline"
+                data-testid="replay-to-live"
+              >
+                Switch to live
+              </button>
             </span>
           )}
           {feed.shown === "live" && data && (
@@ -334,10 +310,10 @@ export function Board() {
         </div>
       )}
 
-      {!live && recordings.filter((r) => r.kind === "bunch").length > 1 && (
+      {!live && recordings.length > 1 && (
         <div className="mb-5 flex flex-wrap items-center gap-2" data-testid="replay-chips">
-          <span className="text-sm text-muted">Recorded moments:</span>
-          {recordings.filter((r) => r.kind === "bunch").map((r) => (
+          <span className="text-sm text-muted">Busy moments to replay:</span>
+          {recordings.map((r) => (
             <button
               key={r.id}
               type="button"
@@ -348,7 +324,7 @@ export function Board() {
             >
               {r.stop.name}
               {r.svc && <span className="font-mono">{r.svc}</span>}
-              <span className="font-normal text-muted">{recordedAt(r.play_from)}</span>
+              <span className="font-normal text-muted">{momentAt(r.play_from)}</span>
             </button>
           ))}
         </div>
@@ -361,14 +337,12 @@ export function Board() {
       )}
       {stop && !data && feed.noReplay && (
         <p className="hp-card max-w-[34em] p-4 text-muted" data-testid="no-replay">
-          The recording does not cover this stop. Switch to Live to see its buses.
+          There's no replay for this stop. Switch to Live to see its buses.
         </p>
       )}
       {stop && !data && !feed.noReplay && !feed.error && (
         <p className="text-muted" data-testid="board-loading">Loading the board</p>
       )}
-
-      {data?.recording && feed.shown === "replay" && <WrongBanner w={data.recording} />}
 
       {data && (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]" data-testid="board">
@@ -379,7 +353,6 @@ export function Board() {
               fetchedAt={feed.fetchedAt}
               now={now}
               onOpen={() => setOpen(s.svc)}
-              then={feed.shown === "replay" && data.recording?.svc === s.svc ? data.recording : null}
             />
           ))}
           {data.services.length === 0 && <p className="text-muted">No services are running at this stop right now.</p>}
@@ -403,14 +376,6 @@ export function Board() {
           ) : (
             <p className="text-muted">These two buses are no longer bunched.</p>
           )}
-          <Link
-            to="/fieldtest"
-            onClick={() => setOpen(null)}
-            className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
-            data-testid="pair-fieldtest"
-          >
-            How I checked these warnings
-          </Link>
         </DialogContent>
       </Dialog>
     </AppShell>

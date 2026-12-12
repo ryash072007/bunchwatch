@@ -118,7 +118,7 @@ export function PairMap({ stop, service, fetchedAt, now }: { stop: Stop; service
 
 const agoLabel = (s: number) => (s < 60 ? `${Math.round(s)} s ago` : `${(s / 60).toFixed(s < 600 ? 1 : 0)} min ago`);
 
-/** How the predicted gap between the pair closed, from the first warning in this run to now. */
+/** How the predicted gap between the pair closed, from when the warning came up to now. */
 function GapHistory({ points }: { points: { ago_s: number; gap: number }[] }) {
   const GW = 600;
   const GH = 96;
@@ -147,7 +147,7 @@ function GapHistory({ points }: { points: { ago_s: number; gap: number }[] }) {
           <circle key={i} cx={x(p.ago_s)} cy={y(p.gap)} r="3.5" fill="var(--elevated)" />
         ))}
       </svg>
-      <p className="mt-1 text-xs text-muted">Predicted seconds between the two buses at each poll since the first warning.</p>
+      <p className="mt-1 text-xs text-muted">How far apart the two buses were expected to arrive, from when the warning came up to now.</p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ Tagline: Let the full one go.
 End: Let the full one go.
 Event: devpost
 
-About 90 seconds, 7 shots. The storyboard is the spec: anything that isn't in a shot
+About 90 seconds, 6 shots. The storyboard is the spec: anything that isn't in a shot
 doesn't get built. `demo/demo.spec.ts` has one test per shot with the same title.
 Voiceover markup: `[emotion]`, `*stress*`, `[pause]`.
 
@@ -13,8 +13,9 @@ The recorded demo plays back a real stretch of LTA's live feed captured during t
 field test (labelled "Replay" on screen), so it never depends on live buses. The
 Live switch runs the same screen on the live feed.
 
-Shots 5 and 6 come from the field test in `fieldtest/`. Every number in them is
-measured; until the runs are checked they stay `TODO`.
+Shot 5 comes from the field test in `fieldtest/`. Every number in it is measured; until
+the runs are checked it stays `TODO`. The app itself never talks about how it was built
+or tested: that story lives in this shot, the README and the write-up.
 
 ## Shot 1: Hook
 - Does: opens the landing page
@@ -23,7 +24,7 @@ measured; until the runs are checked they stay `TODO`.
 
 ## Shot 2: Stop board
 - Does: picks YMCA on Orchard Road from the stop search
-- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed) and whether it is a single or double decker, a "Let this one go" line on any card where a later bus has more room, a "Replay" badge with the time it was recorded, and chips for two more recorded moments at other stops
+- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed) and whether it is a single or double decker, a "Let this one go" line on any card where a later bus has more room, a replay label ("Saturday 7:53 pm at YMCA, Switch to live"), and chips for two more busy moments at other stops
 - Says: So I built Bunchwatch. Pick your stop and it shows the next three buses on every service, and how full each one is, from the Land Transport Authority's live arrival feed.
 
 ## Shot 3: Bunch warning
@@ -33,20 +34,15 @@ measured; until the runs are checked they stay `TODO`.
 
 ## Shot 4: Two on the map
 - Does: taps the amber card
-- Shows: a small map with both buses closing on the stop, the gap between them counting down, and a line showing how that gap closed since the first warning
+- Shows: a small map with both buses closing on the stop, the gap between them counting down, and a line showing how that gap closed since the warning came up
 - Says: Tap it and you can watch the pair close in on your stop, so you can see the warning is real.
 
-## Shot 5: First test
-- Does: opens the Field test page
-- Shows: the first run: stops, hours, warnings flagged, how many really arrived together, the main reason the rest were wrong, a link that replays one wrong warning on the board, and where the buses bunched (by service and by stop)
-- Says: TODO: what the first run found, in one or two sentences, with one measured number each.
+## Shot 5: What we changed
+- Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
+- Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
+- Says: TODO: what the first run found, what I changed and what the second run measured, one measured number each.
 
-## Shot 6: What changed
-- Does: switches the Field test page to the second run
-- Shows: before and after side by side, and the one rule that changed
-- Says: TODO: what I changed and what the second run measured.
-
-## Shot 7: Close
-- Does: flips the Replay switch to Live and returns to the stop board
+## Shot 6: Close
+- Does: back on the stop board, flips Replay to Live
 - Shows: the live board for YMCA, then the name and the tagline
 - Says: [warm] Bunchwatch. Let the full one go.
