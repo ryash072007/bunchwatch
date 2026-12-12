@@ -37,3 +37,4 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 | 20 | "12 services, 1 bunching now" line above the board | Big Pickle | 2 | 5 | 5 | 12 | todo (small; a judge sees it but it adds little) |
 | 21 | Freshness indicator: "updated 12 s ago" | Big Pickle | 2 | 4 | 5 | 11 | merged into 10 |
 | 22 | Bunches spotted this session counter | Big Pickle | 1 | 4 | 3 | 8 | not worth it |
+| 23 | Bus type next to the crowd level: single deck, double deck or bendy | Raj (instead of seat counts, which LTA does not publish) | 3 | 5 | 5 | 13 | landed (preview pu9upmtev, suite 11/11) |
