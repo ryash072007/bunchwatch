@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { config } from "@/config";
-import { searchStops, type Advice, type Bus, type Load, type Service, type Stop } from "@/lib/api";
+import { getReplays, searchStops, type Advice, type Bus, type Load, type Recording, type Service, type Stop } from "@/lib/api";
 import {
   etaNow,
   letThisOneGo,
@@ -186,9 +186,19 @@ function ServiceCard({ s, fetchedAt, now, onOpen }: { s: Service; fetchedAt: num
 export function Board() {
   const [params, setParams] = useSearchParams();
   const stop = params.get("stop");
+  const rec = params.get("rec");
   const [live, setLive] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const feed = useArrivals(stop, live);
+  const feed = useArrivals(stop, live, rec);
+  const [recordings, setRecordings] = useState<Recording[]>([]);
+
+  useEffect(() => {
+    const ctl = new AbortController();
+    getReplays(ctl.signal)
+      .then(setRecordings)
+      .catch(() => undefined);
+    return () => ctl.abort();
+  }, []);
   const now = useNow(1000);
 
   // The Board link in the nav has no stop in it: reopen the last one picked this session.
@@ -217,6 +227,12 @@ export function Board() {
   const pick = (code: string) => {
     setOpen(null);
     setParams({ stop: code });
+  };
+
+  const playRecording = (r: Recording) => {
+    setOpen(null);
+    setLive(false);
+    setParams({ stop: r.stop.code, rec: r.id });
   };
 
   const data = feed.data;
@@ -261,6 +277,26 @@ export function Board() {
             </span>
           )}
           {feed.error && <span className="text-sm text-muted">{feed.error}</span>}
+        </div>
+      )}
+
+      {!live && recordings.length > 1 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2" data-testid="replay-chips">
+          <span className="text-sm text-muted">Recorded moments:</span>
+          {recordings.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className="hp-chip"
+              data-on={feed.shown === "replay" && data?.rec === r.id ? "true" : "false"}
+              data-testid={`replay-chip-${r.id}`}
+              onClick={() => playRecording(r)}
+            >
+              {r.stop.name}
+              {r.svc && <span className="font-mono">{r.svc}</span>}
+              <span className="font-normal text-muted">{recordedAt(r.play_from)}</span>
+            </button>
+          ))}
         </div>
       )}
 

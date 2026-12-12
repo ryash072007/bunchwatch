@@ -31,7 +31,7 @@ const EMPTY: Feed = { data: null, fetchedAt: 0, shown: "replay", liveDown: false
  * replay started; the server loops it) and polls every 2 s. If Live answers 503 the
  * board stays on the replay and says so.
  */
-export function useArrivals(stop: string | null, wantLive: boolean): Feed {
+export function useArrivals(stop: string | null, wantLive: boolean, rec: string | null = null): Feed {
   const [feed, setFeed] = useState<Feed>(EMPTY);
   const startRef = useRef(0);
 
@@ -49,7 +49,7 @@ export function useArrivals(stop: string | null, wantLive: boolean): Feed {
       const mode: Mode = useLive ? "live" : "replay";
       try {
         const at = (Date.now() - startRef.current) / 1000;
-        const data = await getArrivals(stop, mode, at, ctl.signal);
+        const data = await getArrivals(stop, mode, at, rec, ctl.signal);
         if (!alive) return;
         setFeed({ data, fetchedAt: Date.now(), shown: mode, liveDown, noReplay: false, error: null });
       } catch (e) {
@@ -75,7 +75,7 @@ export function useArrivals(stop: string | null, wantLive: boolean): Feed {
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [stop, wantLive]);
+  }, [stop, wantLive, rec]);
 
   return feed;
 }
