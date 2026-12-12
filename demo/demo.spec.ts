@@ -91,6 +91,7 @@ test.describe("Demo", () => {
     await expect(page.getByTestId("replay-badge")).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId("replay-chip-1-ymca-65")).toHaveAttribute("data-on", "true");
     await expect(page.locator('[data-testid^="svc-"]').first()).toBeVisible();
+    await expect(page.getByTestId("bus-type").first()).toHaveText(/single deck|double deck|bendy/);
     // Where a later bus on a service has more room, its card says so.
     await expect(page.locator('[data-testid^="go-"]').first()).toContainText("Let this one go");
   });

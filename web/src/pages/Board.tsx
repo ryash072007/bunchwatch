@@ -109,6 +109,9 @@ function ModeSwitch({ live, onChange }: { live: boolean; onChange: (live: boolea
   );
 }
 
+/** LTA's bus type: a double decker with seats has far more room than a single decker. */
+const BUS_TYPE: Record<NonNullable<Bus["type"]>, string> = { SD: "single deck", DD: "double deck", BD: "bendy" };
+
 function CrowdChip({ load }: { load: Bus["load"] }) {
   if (!load) return <StatusPill status="abstain">No data</StatusPill>;
   return <StatusPill status={LOAD_STATUS[load]}>{LOAD_LABEL[load]}</StatusPill>;
@@ -123,6 +126,11 @@ function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: num
         {m.unit && <span className="ml-1 text-xs font-normal text-muted">{m.unit}</span>}
       </span>
       <CrowdChip load={bus.load} />
+      {bus.type && (
+        <span className="text-xs text-muted" data-testid="bus-type">
+          {BUS_TYPE[bus.type]}
+        </span>
+      )}
       {!bus.monitored && (
         <span className="text-xs text-muted" title="LTA has no live position for this bus; the time is from the timetable">
           scheduled
