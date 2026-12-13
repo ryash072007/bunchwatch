@@ -1,4 +1,4 @@
-import { Bell, BellOff, LocateFixed } from "lucide-react";
+import { Bell, BellRing, LocateFixed } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -282,7 +282,7 @@ function ServiceCard({
               data-testid={`watch-${s.svc}`}
               className={`rounded-btn p-1.5 transition-colors ${watching ? "bg-[var(--accent)] text-on-primary" : "text-muted hover:text-ink"}`}
             >
-              {watching ? <Bell size={16} /> : <BellOff size={16} />}
+              {watching ? <BellRing size={16} /> : <Bell size={16} />}
             </button>
           )}
         </span>
