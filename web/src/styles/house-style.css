@@ -231,3 +231,14 @@
 .hp-city-dot:not([data-n="0"]) { background: #c77a12; border-color: #f0a23a; box-shadow: 0 0 0 0 rgb(240 162 58 / .6); animation: hp-pulse 1.6s ease-out infinite; }
 @keyframes hp-pulse { to { box-shadow: 0 0 0 16px rgb(240 162 58 / 0); } }
 @media (prefers-reduced-motion: reduce) { .hp-city-dot { animation: none !important; } }
+
+/* Accessibility: a visible focus ring on everything you can tab to, a skip link,
+   and no glide or pulse for people who asked for less motion. */
+:where(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hp-skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .6rem 1rem; border-radius: 8px;
+  background: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 700; transition: top .15s; }
+.hp-skip:focus { top: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="route-bus"] { transition: none !important; }
+  svg animate { display: none; }
+}

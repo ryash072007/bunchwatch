@@ -11,7 +11,7 @@ export function ThemeToggle() {
       variant="outline"
       size="sm"
       data-testid="theme-toggle"
-      aria-label={`Switch to ${next}`}
+      aria-label={`${time === "dusk" ? "Dusk" : "Night"}: switch to ${next}`}
       onClick={() => {
         applyTime(next);
         setTime(next);

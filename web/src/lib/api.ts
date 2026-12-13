@@ -202,3 +202,34 @@ export interface Patterns {
 }
 
 export const getPatterns = (signal?: AbortSignal) => request<Patterns>("/api/patterns", signal);
+
+// --- Get me there ---
+
+export interface TripOption {
+  svc: string;
+  km: number;
+  stops: number;
+  ride_s: number;
+  bus: Bus;
+  why: string;
+  arrive_s: number;
+  bunched: boolean;
+}
+
+export interface Trip {
+  from: Stop;
+  to: Stop;
+  mode: Mode;
+  t: string | null;
+  options: TripOption[];
+  pick: string | null;
+}
+
+export const getTrip = (from: string, to: string, mode: Mode, at: number, walk: number, signal?: AbortSignal) =>
+  request<Trip>(
+    `/api/trip?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&mode=${mode}&at=${at.toFixed(1)}&walk=${walk}`,
+    signal,
+  );
+
+export const getStop = (code: string, signal?: AbortSignal) =>
+  request<Stop[]>(`/api/stops?q=${encodeURIComponent(code)}&limit=1`, signal).then((r) => r[0] ?? null);

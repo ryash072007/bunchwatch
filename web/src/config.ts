@@ -6,7 +6,7 @@ import type { Motif } from "@/scene/Scene";
  */
 export const config = {
   name: "BUNCHWATCH",
-  subtitle: "Bus bunching, one stop at a time",
+  subtitle: "See bus bunching coming",
   hook: "Two buses, one stop, forty seconds apart",
   tagline: "Let the full one go.",
   /** A city skyline at dusk: the stops are in town, the buses come in pairs. */

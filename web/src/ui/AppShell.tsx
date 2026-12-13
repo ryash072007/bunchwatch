@@ -5,11 +5,13 @@ import { Scene } from "@/scene/Scene";
 import { About } from "@/ui/About";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { TourButton } from "@/ui/Tour";
+import { InstallButton } from "@/ui/Actions";
 
 export const NAV = [
   { to: "/", label: "Home", testid: "nav-home" },
-  { to: "/board", label: "Board", testid: "nav-board" },
-  { to: "/radar", label: "Radar", testid: "nav-radar" },
+  { to: "/trip", label: "Get me there", testid: "nav-trip" },
+  { to: "/board", label: "My stop", testid: "nav-board" },
+  { to: "/radar", label: "Route radar", testid: "nav-radar" },
   { to: "/city", label: "City", testid: "nav-city" },
   { to: "/patterns", label: "Patterns", testid: "nav-patterns" },
 ];
@@ -37,6 +39,7 @@ export function Header({ className = "" }: { className?: string }) {
       <span className="hp-live ml-auto hidden sm:inline-flex" data-testid="live-label">
         {config.live}
       </span>
+      <InstallButton />
       <TourButton />
       <ThemeToggle />
     </header>
@@ -47,9 +50,12 @@ export function Header({ className = "" }: { className?: string }) {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen overflow-hidden text-ink">
+      <a href="#main" className="hp-skip">Skip to the content</a>
       <Scene motif={config.motif} variant="strip" />
       <Header />
-      <main className="relative z-10 mx-auto max-w-[1240px] px-4 pb-48 sm:px-8">{children}</main>
+      <main id="main" tabIndex={-1} className="relative z-10 mx-auto max-w-[1240px] px-4 pb-48 outline-none sm:px-8">
+        {children}
+      </main>
     </div>
   );
 }

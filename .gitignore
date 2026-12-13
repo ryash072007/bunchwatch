@@ -13,3 +13,4 @@ fieldtest/data/*.err
 fieldtest/data/*.out
 demo/_snap.mjs
 fieldtest/data/routes/
+demo/_axe.mjs

@@ -1,6 +1,7 @@
-import { ArrowRight, Bell, Map, MapPin, Route } from "lucide-react";
+import { ArrowRight, Bell, Map, MapPin, Navigation, Route } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { MyStops } from "@/ui/Actions";
 import { config } from "@/config";
 import { getCity, getCityReplay, type CityFrame } from "@/lib/api";
 import { momentAt } from "@/pages/Board";
@@ -142,6 +143,7 @@ function Tool({ to, icon, kicker, title, body, cta, testid }: { to: string; icon
 
 /** Landing: what bunching is, what Bunchwatch does about it, and the three ways in. */
 export function Landing() {
+  const navigate = useNavigate();
   return (
     <div className="relative min-h-screen overflow-x-hidden text-ink">
       <Scene motif={config.motif} variant="hero" />
@@ -162,12 +164,18 @@ export function Landing() {
         </p>
         <TwoBuses className="mx-auto mt-8 w-[min(560px,86vw)]" />
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to="/board?stop=08041" className="hp-btn hp-btn-primary" data-testid="open-board">
+          <Link to="/trip" className="hp-btn hp-btn-primary" data-testid="open-trip">
+            Plan a trip
+          </Link>
+          <Link to="/board?stop=08041" className="hp-btn hp-btn-ghost" data-testid="open-board">
             {config.cta.primary}
           </Link>
           <Link to="/radar" className="hp-btn hp-btn-ghost" data-testid="open-radar">
             See every bus on a route
           </Link>
+        </div>
+        <div className="mt-4 flex justify-center">
+          <MyStops onPick={(c) => navigate(`/board?stop=${c}`)} />
         </div>
         <RightNow />
 
@@ -190,8 +198,17 @@ export function Landing() {
 
         <section className="mx-auto mt-20 max-w-[1100px]" data-testid="tools">
           <p className="hp-subtitle">What you can do</p>
-          <h2 className="hp-heading mt-2 text-[clamp(30px,4vw,44px)]">Three ways in</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <h2 className="hp-heading mt-2 text-[clamp(30px,4vw,44px)]">Four ways in</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Tool
+              to="/trip"
+              icon={<Navigation size={18} />}
+              kicker="Get me there"
+              title="Which bus gets me there first?"
+              body="Say where you are and where you're going. It checks every bus between the two and picks yours, skipping the packed one when an emptier one is right behind."
+              cta="Plan a trip"
+              testid="tool-trip"
+            />
             <Tool
               to="/board?stop=08041"
               icon={<MapPin size={18} />}

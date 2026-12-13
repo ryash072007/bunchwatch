@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
 import { TOUR_STEPS } from "../web/src/tour";
 
 interface FieldRun {
@@ -148,15 +149,25 @@ test.describe("Demo", () => {
     await expect(page.getByTestId("pair-history")).toContainText("How the gap closed");
   });
 
-  shot(5, "Watch my bus", async () => {
+  shot(5, "Get me there", async () => {
     await page.keyboard.press("Escape"); // closes the map
+    await page.getByTestId("board-to-trip").click();
+    await page.getByTestId("trip-try-09022").click();
+    await expect(page.getByTestId("trip-pick-line")).toContainText(/Take the \w+/, { timeout: 15_000 });
+    await expect(page.locator('[data-testid^="trip-option-"]').first()).toBeVisible();
+    await page.goBack();
+    await page.goBack();
+    await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
+  });
+
+  shot(6, "Watch my bus", async () => {
     await page.getByTestId("watch-65").click();
     await expect(page.getByTestId("watching-65")).toBeVisible();
     // On the replay the 65s are bunched, so the warning comes straight away.
     await expect(page.locator("[data-sonner-toast]").filter({ hasText: /Two 65s|Watching the 65/ }).first()).toBeVisible();
   });
 
-  shot(6, "Every bus on the route", async () => {
+  shot(7, "Every bus on the route", async () => {
     await page.goto("/radar?svc=190&dir=2&pause=1"); // held on the busiest recorded moment
     await expect(page.getByTestId("route-line")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("route-map")).toBeVisible();
@@ -166,28 +177,28 @@ test.describe("Demo", () => {
     await page.getByTestId("radar-play").click(); // then it plays on: the buses move along the line
   });
 
-  shot(7, "Bunched right now", async () => {
+  shot(8, "Bunched right now", async () => {
     await page.getByTestId("nav-city").click();
     await expect(page.getByTestId("city-map")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("city-timeline")).toBeVisible();
     await expect(page.locator('[data-testid^="city-stop-"]').first()).toBeVisible({ timeout: 10_000 });
   });
 
-  shot(8, "When and where", async () => {
+  shot(9, "When and where", async () => {
     await page.getByTestId("nav-patterns").click();
     await expect(page.getByTestId("heatmap")).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId("pattern-facts")).toContainText("bunches in");
     await expect(page.getByTestId("service-bar-190")).toBeVisible();
   });
 
-  shot(9, "What we changed", async () => {
+  shot(10, "What we changed", async () => {
     // The field test story is told in the video only, never in the app.
     await page.setContent(changedSlide());
     await expect(page.getByTestId("slide-changed")).toBeVisible();
     await expect(page.getByTestId("slide-change")).not.toContainText("{{");
   });
 
-  shot(10, "Close", async () => {
+  shot(11, "Close", async () => {
     await page.goto("/board?stop=08041");
     await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("mode-live").click();
@@ -296,6 +307,36 @@ test.describe("Tour", () => {
     await tp.goto("/board?stop=08041&tour=0");
     await expect(tp.getByTestId("best-move")).toContainText(/Your best move/i);
     await expect(tp.getByTestId("replay-badge")).toContainText("Playing a recording from");
+  });
+
+  test("Get me there: picks a bus between two stops, and says why", async () => {
+    await tp.goto("/trip?from=08041&to=09022&tour=0");
+    await expect(tp.getByTestId("trip-pick-line")).toContainText(/Take the \w+/, { timeout: 15_000 });
+    await expect(tp.locator('[data-pick="true"]')).toHaveCount(1);
+    await expect(tp.locator('[data-testid^="trip-option-"]').nth(2)).toBeVisible();
+    await tp.getByTestId("trip-swap").click();
+    await expect(tp).toHaveURL(/from=09022&to=08041/);
+  });
+
+  test("My stops: a saved stop shows up as one tap", async () => {
+    await tp.goto("/board?stop=08041&tour=0");
+    await tp.getByTestId("star-stop").click();
+    await expect(tp.getByTestId("star-stop")).toHaveAttribute("aria-pressed", "true");
+    await tp.goto("/?tour=0");
+    await expect(tp.getByTestId("my-stops")).toContainText("YMCA");
+  });
+
+  test("Accessibility: no axe violations on any page", async () => {
+    for (const path of ["/", "/trip?from=08041&to=09022", "/board?stop=08041", "/radar?svc=190&dir=2&pause=1", "/city", "/patterns"]) {
+      await tp.goto(path + (path.includes("?") ? "&" : "?") + "tour=0");
+      await tp.locator("main").first().waitFor();
+      await tp.waitForTimeout(2500);
+      const r = await new AxeBuilder({ page: tp })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .exclude(".leaflet-tile-pane")
+        .analyze();
+      expect(r.violations.map((v) => `${path}: ${v.id}`)).toEqual([]);
+    }
   });
 
   test("Walk time: buses you can't reach fade out", async () => {

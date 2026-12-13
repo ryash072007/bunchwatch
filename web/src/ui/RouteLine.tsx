@@ -114,7 +114,15 @@ export function RouteLine({
           data-testid="route-bus"
         >
           {focus === b.id && <circle r="17" fill="none" stroke="var(--accent)" strokeWidth="2" />}
-          <circle r="11" fill={b.load ? TONE[b.load] : "var(--text-muted)"} stroke="var(--sky-top)" strokeWidth="2.5" />
+          {/* Shape as well as colour, so how full a bus is never rests on colour alone:
+              seats a circle, standing a square, packed a diamond. */}
+          {b.load === "SDA" ? (
+            <rect x="-10" y="-10" width="20" height="20" rx="4" fill={TONE.SDA} stroke="var(--sky-top)" strokeWidth="2.5" />
+          ) : b.load === "LSD" ? (
+            <path d="M0 -13 L13 0 L0 13 L-13 0Z" fill={TONE.LSD} stroke="var(--sky-top)" strokeWidth="2.5" />
+          ) : (
+            <circle r="11" fill={b.load ? TONE[b.load] : "var(--text-muted)"} stroke="var(--sky-top)" strokeWidth="2.5" />
+          )}
           <path d="M-3.5 -4 L3.5 0 L-3.5 4Z" fill="var(--sky-top)" />
         </g>
       ))}

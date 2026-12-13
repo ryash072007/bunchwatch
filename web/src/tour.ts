@@ -19,7 +19,7 @@ export type Side = "below" | "above" | "right" | "left";
 
 /**
  * Starts on the replay of Saturday 12 Dec, 7:53 pm at YMCA (service 65), then the pair
- * map, watching a bus, the whole route on the radar and the city view, which ends on Live.
+ * map, planning a trip, the whole route on the radar and the city view, which ends on Live.
  * Only using the app: no notes on how it was built or tested (playbook/WRITING.md,
  * "The product talks to its user").
  */
@@ -39,10 +39,10 @@ export const TOUR_STEPS: TourStep[] = [
     body: "Both buses closing on the stop, and how the gap between them shrank. Close the map when you're done.",
   },
   {
-    path: "/board?stop=08041",
-    target: '[data-testid="watch-65"]',
-    title: "Watch your bus",
-    body: "Tap the bell on the 65. Bunchwatch tells you when to leave for it, and warns you when two are about to come together, even with the tab in the background.",
+    path: "/trip?from=08041",
+    target: '[data-testid="trip-try-09022"]',
+    title: "Get me there",
+    body: "Going from YMCA to Orchard? Tap Orchard Stn. Bunchwatch checks every bus between the two and picks the one to take, skipping the first of a bunched pair when the one behind has more room.",
   },
   {
     path: "/radar?svc=190&dir=2&pause=1",

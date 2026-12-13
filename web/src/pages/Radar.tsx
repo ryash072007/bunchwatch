@@ -241,14 +241,28 @@ export function Radar() {
             <div className="px-2 pt-1">
               <Legend>
                 <span>Each dot is a bus:</span>
-                <Key color="var(--safe)" label="seats" />
-                <Key color="var(--elevated)" label="standing" />
-                <Key color="var(--critical)" label="packed" />
+                <Key color="var(--safe)" label="● seats" />
+                <Key color="var(--elevated)" label="■ standing" />
+                <Key color="var(--critical)" label="◆ packed" />
                 <Key color="var(--elevated)" bar label="two buses running together" />
                 <span>Numbers are the time between buses. Tap a stop to see its board.</span>
               </Legend>
             </div>
           </section>
+
+          <details className="hp-card mb-4 p-3" data-testid="radar-list">
+            <summary className="cursor-pointer text-sm font-semibold">Show the buses as a list</summary>
+            <ol className="mt-2 grid gap-1 text-sm">
+              {[...frame.buses].reverse().map((b, i) => (
+                <li key={b.id}>
+                  Bus {i + 1}, nearest the front: heading to {nextStop(radar.stops, b.km)?.name},{" "}
+                  {b.load ? { SEA: "has seats", SDA: "standing room only", LSD: "packed" }[b.load] : "no crowd data"}
+                  {b.gap_ahead_s != null && `, ${gapWords(b.gap_ahead_s)} behind the bus ahead`}
+                  {b.bunched && " (running together with it)"}.
+                </li>
+              ))}
+            </ol>
+          </details>
 
           <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
             <RouteMap

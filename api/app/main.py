@@ -245,3 +245,56 @@ def city_replay() -> dict[str, Any]:
 def patterns() -> dict[str, Any]:
     """When and where buses bunched at the busy stops, from recorded LTA replies."""
     return json.loads((DATA / "patterns.json").read_text("utf-8"))
+
+
+# --- Get me there: every bus from one stop to another, and which to take --------------
+
+RIDE_KMH = 16  # city buses with stops, roughly
+LOAD_COST = {"SEA": 0, "SDA": 60, "LSD": 300}  # seconds a packed bus "costs" you
+
+
+@app.get("/api/trip")
+def trip(
+    origin: str = Query(..., alias="from"), to: str = Query(...),
+    mode: Literal["live", "replay"] = "replay", at: float = 0, walk: int = 0,
+) -> dict[str, Any]:  # fmt: skip
+    """Which buses run from `from` to `to`, the next one of each you can catch, and the pick."""
+    by = stops_by_code()
+    if origin not in by or to not in by:
+        raise HTTPException(404, "unknown stop")
+    links: dict[str, tuple[float, int]] = {}  # service -> (km, stops between)
+    for svc, dirs in route.routes().items():
+        for stops_ in dirs.values():
+            codes = [c for c, _ in stops_]
+            if origin in codes and to in codes:
+                i, j = codes.index(origin), codes.index(to)
+                if j > i:
+                    links[svc] = (stops_[j][1] - stops_[i][1], j - i)
+    if not links:
+        return {"from": by[origin], "to": by[to], "mode": mode, "t": None, "options": [], "pick": None}
+    board = arrivals(origin, mode, at)
+    options = []
+    for s in board["services"]:
+        if s["svc"] not in links:
+            continue
+        km, n = links[s["svc"]]
+        ride = round(km / RIDE_KMH * 3600)
+        reach = [b for b in s["buses"] if b["eta_s"] >= walk]
+        if not reach:
+            continue
+        pick, why = reach[0], "the next one you can catch"
+        b = s["bunch"]
+        if b and b["advice"] == "wait" and len(reach) > 1 and reach[0] is s["buses"][0]:
+            pick, why = reach[1], f"wait for the second of the pair, it has {_room(reach[1]['load'])}"
+        elif pick["load"] == "LSD" and len(reach) > 1 and reach[1]["load"] != "LSD" and reach[1]["eta_s"] - pick["eta_s"] <= 480:
+            pick, why = reach[1], f"let the packed one go, the next has {_room(reach[1]['load'])}"
+        score = pick["eta_s"] + ride + LOAD_COST.get(pick["load"] or "SEA", 0)
+        options.append({"svc": s["svc"], "km": round(km, 1), "stops": n, "ride_s": ride, "bus": pick, "why": why,
+                        "arrive_s": pick["eta_s"] + ride, "bunched": bool(b), "score": score})  # fmt: skip
+    options.sort(key=lambda o: o["score"])
+    return {"from": by[origin], "to": by[to], "mode": board["mode"], "t": board["t"], "options": options,
+            "pick": options[0]["svc"] if options else None}  # fmt: skip
+
+
+def _room(load: str | None) -> str:
+    return {"SEA": "seats", "SDA": "standing room", "LSD": "little room"}.get(load or "", "more room")

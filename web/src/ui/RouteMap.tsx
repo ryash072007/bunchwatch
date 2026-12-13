@@ -112,7 +112,8 @@ export function RouteMap({
       ref={el}
       data-testid="route-map"
       className="h-[420px] w-full overflow-hidden rounded-card border border-[var(--card-border)]"
-      aria-label="Map of the route and its buses"
+      role="region"
+      aria-label={`Map of the route with ${buses.length} buses. The list above has the same buses as text.`}
     />
   );
 }

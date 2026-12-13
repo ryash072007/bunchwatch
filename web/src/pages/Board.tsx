@@ -1,6 +1,6 @@
 import { Bell, BellRing, Lightbulb, LocateFixed } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { config } from "@/config";
 import {
@@ -26,12 +26,23 @@ import {
 } from "@/lib/arrivals";
 import { useWatch } from "@/lib/watch";
 import { Key, Legend, PageIntro, SourceBar } from "@/ui/SourceBar";
+import { MyStops, ShareButton, SpeakButton, StarButton } from "@/ui/Actions";
 import { AppShell, StatusPill } from "@/ui/AppShell";
 import { Loading } from "@/ui/Loading";
 import { PairMap } from "@/ui/PairMap";
 import { TOUR_START } from "@/ui/Tour";
 
-function StopSearch({ onPick }: { onPick: (code: string) => void }) {
+export function StopSearch({
+  onPick,
+  testid = "stop-search",
+  placeholder = "Search a stop, a road or a code",
+  label = "Search for a bus stop",
+}: {
+  onPick: (code: string) => void;
+  testid?: string;
+  placeholder?: string;
+  label?: string;
+}) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Stop[]>([]);
 
@@ -56,20 +67,20 @@ function StopSearch({ onPick }: { onPick: (code: string) => void }) {
   return (
     <div className="relative w-full max-w-[420px]">
       <input
-        data-testid="stop-search"
+        data-testid={testid}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search a stop, a road or a code"
-        aria-label="Search for a bus stop"
+        placeholder={placeholder}
+        aria-label={label}
         className="hp-card w-full px-4 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent"
       />
       {hits.length > 0 && (
-        <ul className="hp-card absolute z-30 mt-2 max-h-80 w-full overflow-auto p-1" data-testid="stop-results">
+        <ul className="hp-card absolute z-[1000] mt-2 max-h-80 w-full overflow-auto p-1" data-testid={`${testid}-results`}>
           {hits.map((s) => (
             <li key={s.code}>
               <button
                 type="button"
-                data-testid={`stop-result-${s.code}`}
+                data-testid={testid === "stop-search" ? `stop-result-${s.code}` : `${testid}-result-${s.code}`}
                 onClick={() => {
                   onPick(s.code);
                   setQ("");
@@ -328,11 +339,13 @@ function BestMove({
   let tone = "var(--safe)";
   let line: React.ReactNode = "No bunching here right now. The buses are spread out: take whichever comes first.";
   let open: string | null = null;
+  let spoken = "No bunching at this stop right now. Take whichever bus comes first.";
   if (bunched.length) {
     const s = bunched[0];
     const b = s.bunch!;
     tone = "var(--elevated)";
     open = s.svc;
+    spoken = `Two ${s.svc}s are about to arrive ${b.gap} seconds apart. ${adviceLine(b.advice, b.load2)}`;
     line = (
       <>
         Two <b>{s.svc}</b>s are about to arrive {b.gap} s apart. {adviceLine(b.advice, b.load2)}
@@ -346,6 +359,7 @@ function BestMove({
       const go = first < 0 ? null : letThisOneGo(s.buses.slice(first));
       if (go) {
         tone = "var(--accent)";
+        spoken = `On the ${s.svc}, let the next bus go. The one ${go.later_min} minutes after it has ${LOAD_WORDS[go.load]}.`;
         line = (
           <>
             On the <b>{s.svc}</b>, let the next bus go: the one {go.later_min} min after it has {LOAD_WORDS[go.load]}.
@@ -366,13 +380,18 @@ function BestMove({
         <p className="text-xs font-bold tracking-[.14em] uppercase" style={{ color: tone }}>
           Your best move
         </p>
-        <p className="text-[17px]">{line}</p>
+        <p className="text-[17px]" role="status" aria-live="polite" data-testid="best-move-line">
+          {line}
+        </p>
       </div>
-      {open && (
-        <button type="button" className="hp-btn hp-btn-ghost" onClick={() => onOpen(open!)} data-testid="best-move-map">
-          See them on the map
-        </button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <SpeakButton text={spoken} testid="best-move-speak" />
+        {open && (
+          <button type="button" className="hp-btn hp-btn-ghost" onClick={() => onOpen(open!)} data-testid="best-move-map">
+            See them on the map
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -459,6 +478,7 @@ export function Board() {
           <div className="flex w-full max-w-[420px] flex-col gap-2">
             <StopSearch onPick={pick} />
             <NearMe onPick={pick} />
+            <MyStops onPick={pick} />
           </div>
         }
       />
@@ -474,6 +494,15 @@ export function Board() {
         />
       )}
       {stop && feed.error && <p className="mb-4 text-sm text-muted">{feed.error}</p>}
+      {data && (
+        <div className="-mt-2 mb-4 flex flex-wrap gap-2">
+          <StarButton stop={{ code: data.stop.code, name: data.stop.name }} />
+          <ShareButton title={`Bunchwatch: buses at ${data.stop.name}`} />
+          <Link to={`/trip?from=${data.stop.code}`} className="hp-btn hp-btn-ghost text-sm" data-testid="board-to-trip">
+            Going somewhere from here?
+          </Link>
+        </div>
+      )}
 
       {data && <BestMove data={data} fetchedAt={feed.fetchedAt} now={now} walk={walk * 60} onOpen={setOpen} />}
 
