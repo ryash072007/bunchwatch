@@ -46,3 +46,14 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 | 26 | Ghost bus guard: no "let this one go" when the later bus isn't tracked live | Gemini | 3 | 5 | 4 | 12 | landed (suite 10/10) |
 | 27 | Bay pile-up strip: every bus due in 4 min on one animated track | Gemini | 3 | 3 | 3 | 9 | todo |
 | 28 | Watch this plan: a pinned bar that flips the advice if the second bus fills up | Gemini | 3 | 3 | 2 | 8 | todo |
+
+## Scope widened (Raj, 13 Dec night): landed 14 Dec 00:30 SGT, in production
+
+| # | Idea | Where | Status |
+|---|---|---|---|
+| 29 | Loading state: skeleton cards, a moving bar and a line that says what's happening; the landing wakes the API; a keep-warm ping every 14 min | board, radar, city | landed |
+| 30 | Route radar: every bus on a service's whole route, as a line and on a OneMap map, gaps between buses, bunched pairs in amber, usual and longest gap | /radar | landed (replay: Sun 13 Dec 23:21; swap for Mon 14 Dec morning peak) |
+| 31 | City view: bunched right now at ten busy stops, with a timeline of Sunday 6:11 to 6:41 pm from run 2's recorded replies | /city | landed |
+| 32 | Watch my bus: bell on a service card, toast plus system notification for "leave now" and "two coming together" | board | landed |
+| 33 | Stops near me, with busy stops to try outside Singapore | board | landed |
+
