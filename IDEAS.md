@@ -41,3 +41,8 @@ Status: `todo`, `building`, `landed`, `dropped` (with why), `not judge-visible`.
 | 21 | Freshness indicator: "updated 12 s ago" | Big Pickle | 2 | 4 | 5 | 11 | merged into 10 |
 | 22 | Bunches spotted this session counter | Big Pickle | 1 | 4 | 3 | 8 | not worth it |
 | 23 | Bus type next to the crowd level: single deck, double deck or bendy | Raj (instead of seat counts, which LTA does not publish) | 3 | 5 | 5 | 13 | landed (preview pu9upmtev, suite 11/11) |
+| 24 | Walk time: "I'm 5 min away" dims buses you can't catch and moves the advice to the ones you can | Gemini | 4 | 4 | 4 | 12 | landed (tour step 4, suite 10/10) |
+| 25 | Corridor: pick every service you can take and compare them as one list | Gemini | 4 | 2 | 3 | 9 | todo |
+| 26 | Ghost bus guard: no "let this one go" when the later bus isn't tracked live | Gemini | 3 | 5 | 4 | 12 | todo |
+| 27 | Bay pile-up strip: every bus due in 4 min on one animated track | Gemini | 3 | 3 | 3 | 9 | todo |
+| 28 | Watch this plan: a pinned bar that flips the advice if the second bus fills up | Gemini | 3 | 3 | 2 | 8 | todo |

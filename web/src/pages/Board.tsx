@@ -116,10 +116,24 @@ function CrowdChip({ load }: { load: Bus["load"] }) {
   return <StatusPill status={LOAD_STATUS[load]}>{LOAD_LABEL[load]}</StatusPill>;
 }
 
-function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: number }) {
+function BusRow({
+  bus,
+  fetchedAt,
+  now,
+  missed = false,
+  spare = null,
+}: {
+  bus: Bus;
+  fetchedAt: number;
+  now: number;
+  /** Due before the rider can walk to the stop. */
+  missed?: boolean;
+  /** Seconds to spare for the first bus the rider can catch, when they said how far away they are. */
+  spare?: number | null;
+}) {
   const m = minutesLabel(etaNow(bus.eta_s, fetchedAt, now));
   return (
-    <li className="flex items-center gap-3 py-1.5">
+    <li className={`flex items-center gap-3 py-1.5 ${missed ? "opacity-40" : ""}`} data-missed={missed ? "true" : "false"}>
       <span className="w-[4.5rem] font-mono text-[22px] leading-none font-semibold">
         {m.big}
         {m.unit && <span className="ml-1 text-xs font-normal text-muted">{m.unit}</span>}
@@ -133,6 +147,16 @@ function BusRow({ bus, fetchedAt, now }: { bus: Bus; fetchedAt: number; now: num
       {!bus.monitored && (
         <span className="text-xs text-muted" title="LTA has no live position for this bus; the time is from the timetable">
           scheduled
+        </span>
+      )}
+      {missed && (
+        <span className="ml-auto text-xs font-semibold whitespace-nowrap" data-testid="too-close">
+          too soon to catch
+        </span>
+      )}
+      {spare != null && (
+        <span className="ml-auto text-xs font-semibold whitespace-nowrap text-accent" data-testid="spare">
+          {spare < 60 ? "Leave now" : `${Math.floor(spare / 60)} min to spare`}
         </span>
       )}
     </li>
@@ -158,15 +182,22 @@ function ServiceCard({
   fetchedAt,
   now,
   onOpen,
+  walk = 0,
 }: {
   s: Service;
   fetchedAt: number;
   now: number;
   onOpen: () => void;
+  /** How many seconds the rider is from the stop. */
+  walk?: number;
 }) {
   const b = s.bunch;
-  // The amber warning already gives the advice for a bunched pair; this is for the rest.
-  const go = b ? null : letThisOneGo(s.buses);
+  const shown = s.buses.slice(0, 3);
+  const left = shown.map((bus) => etaNow(bus.eta_s, fetchedAt, now));
+  const first = walk > 0 ? left.findIndex((e) => e >= walk) : 0;
+  // The amber warning already gives the advice for a bunched pair; this is for the rest,
+  // starting from the first bus the rider can reach.
+  const go = b || first < 0 ? null : letThisOneGo(s.buses.slice(first));
   return (
     <section
       data-testid={`svc-${s.svc}`}
@@ -191,8 +222,15 @@ function ServiceCard({
         </button>
       )}
       <ul className="divide-y divide-[var(--card-border)]">
-        {s.buses.slice(0, 3).map((bus, i) => (
-          <BusRow key={i} bus={bus} fetchedAt={fetchedAt} now={now} />
+        {shown.map((bus, i) => (
+          <BusRow
+            key={i}
+            bus={bus}
+            fetchedAt={fetchedAt}
+            now={now}
+            missed={walk > 0 && left[i] < walk}
+            spare={walk > 0 && i === first ? left[i] - walk : null}
+          />
         ))}
         {s.buses.length === 0 && <li className="py-2 text-sm text-muted">No buses due</li>}
       </ul>
@@ -211,6 +249,7 @@ export function Board() {
   const stop = params.get("stop");
   const rec = params.get("rec");
   const [live, setLive] = useState(false);
+  const [walk, setWalk] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const feed = useArrivals(stop, live, rec);
   const [recordings, setRecordings] = useState<Recording[]>([]);
@@ -310,6 +349,25 @@ export function Board() {
         </div>
       )}
 
+      {stop && data && (
+        <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="How far you are from the stop" data-testid="walk">
+          <span className="text-sm text-muted">How far are you from the stop?</span>
+          {[0, 3, 5, 8].map((m) => (
+            <button
+              key={m}
+              type="button"
+              className="hp-chip"
+              data-on={walk === m ? "true" : "false"}
+              aria-pressed={walk === m}
+              data-testid={`walk-${m}`}
+              onClick={() => setWalk(m)}
+            >
+              {m === 0 ? "At the stop" : `${m} min`}
+            </button>
+          ))}
+        </div>
+      )}
+
       {!live && recordings.length > 1 && (
         <div className="mb-5 flex flex-wrap items-center gap-2" data-testid="replay-chips">
           <span className="text-sm text-muted">Busy moments to replay:</span>
@@ -348,6 +406,7 @@ export function Board() {
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]" data-testid="board">
           {data.services.map((s) => (
             <ServiceCard
+              walk={walk * 60}
               key={s.svc}
               s={s}
               fetchedAt={feed.fetchedAt}

@@ -207,4 +207,15 @@ test.describe("Tour", () => {
     await expect(tp).toHaveURL(new RegExp(TOUR_STEPS[0].path.split("?")[0]));
     await tp.getByTestId("tour-skip").click();
   });
+
+  test("Walk time: buses you can't reach fade out", async () => {
+    await tp.goto("/board?stop=08041&tour=0");
+    await expect(tp.getByTestId("board")).toBeVisible({ timeout: 10_000 });
+    await tp.getByTestId("walk-8").click();
+    await expect(tp.getByTestId("walk-8")).toHaveAttribute("data-on", "true");
+    await expect(tp.locator('[data-missed="true"]').first()).toBeVisible();
+    await expect(tp.getByTestId("spare").first()).toHaveText(/Leave now|\d+ min to spare/);
+    await tp.getByTestId("walk-0").click();
+    await expect(tp.locator('[data-missed="true"]')).toHaveCount(0);
+  });
 });
