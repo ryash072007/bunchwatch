@@ -109,16 +109,18 @@ const RANK: Record<Load, number> = { SEA: 0, SDA: 1, LSD: 2 };
 /**
  * "Let this one go": when the next bus has standing room or less and one of the two after
  * it, due within 15 minutes of it, has more room. Null when taking the next bus is fine.
+ * A later bus with no live position (its time is only the timetable's) never counts: it may
+ * not come when it says.
  */
 export function letThisOneGo(
-  buses: { eta_s: number; load: Load | null }[],
+  buses: { eta_s: number; load: Load | null; monitored?: boolean }[],
 ): { index: number; later_min: number; load: Load } | null {
   const first = buses[0];
   if (!first?.load || first.load === "SEA") return null;
   for (let i = 1; i < Math.min(3, buses.length); i++) {
     const b = buses[i];
     const later = b.eta_s - first.eta_s;
-    if (b.load && RANK[b.load] < RANK[first.load] && later <= 900) {
+    if (b.monitored !== false && b.load && RANK[b.load] < RANK[first.load] && later <= 900) {
       return { index: i, later_min: Math.max(1, Math.round(later / 60)), load: b.load };
     }
   }
