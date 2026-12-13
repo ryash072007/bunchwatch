@@ -21,6 +21,8 @@ interface FieldRun {
   window: string | null;
   precision: number | null;
   recall: number | null;
+  /** The old rule replayed over this run's recorded replies, for a same-day comparison. */
+  old_rule_same_day?: { precision: number; recall: number };
 }
 
 /** Shot 5's slide, filled from the measured field test (fieldtest/results.json). */
@@ -30,15 +32,21 @@ function changedSlide(): string {
     change: string | null;
     runs: FieldRun[];
   };
-  const pct = (x: number | null) => (x == null ? "measuring" : `${Math.round(x * 100)}%`);
-  const slots: Record<string, string> = { change: results.change ?? "measuring" };
-  results.runs.slice(0, 2).forEach((r, i) => {
-    const k = `run${i + 1}`;
-    slots[`${k}_when`] = r.window ?? "";
-    slots[`${k}_precision`] = pct(r.precision);
-    slots[`${k}_recall`] = pct(r.recall);
-    slots[`${k}_cls`] = r.pending ? "pending" : "";
-  });
+  const pct = (x: number | null | undefined) => (x == null ? "measuring" : `${Math.round(x * 100)}%`);
+  const [sat, sun] = results.runs;
+  const old = sun.old_rule_same_day;
+  const slots: Record<string, string> = {
+    change: results.change ?? "measuring",
+    when: sun.window ? sun.window.split(",")[0] : "",
+    cls: sun.pending ? "pending" : "",
+    old_precision: pct(old?.precision),
+    old_recall: pct(old?.recall),
+    new_precision: pct(sun.precision),
+    new_recall: pct(sun.recall),
+    before: sat.pending
+      ? ""
+      : `${sat.window?.split(",")[0]}, old rule live: ${pct(sat.precision)} right, ${pct(sat.recall)} caught.`,
+  };
   return readFileSync(join(here, "slides/changed.html"), "utf-8").replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key] ?? "");
 }
 

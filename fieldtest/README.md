@@ -42,3 +42,17 @@ full run it caught 16 fewer bunches. gap90+atstop fixes the two main faults at o
 wrong warnings were pairs predicted 95 to 119 s apart that came more than 2 minutes apart,
 and many missed bunches had a first bus still listed just after its ETA. Run 2 tests it on
 data it was not tuned on.
+
+## Run 2 result
+
+Run 2 ran v2 live for 9.0 h on Sunday (10,800 polls, 0 errors, 175 real bunches).
+
+| Rule on Sunday's replies | Warnings | Right | Wrong | Precision | Recall |
+|---|---|---|---|---|---|
+| v1 (replayed, `--rule v1`) | 264 | 123 | 141 | 0.466 | 0.703 |
+| v2 (live) | 210 | 122 | 88 | 0.581 | 0.697 |
+
+Sunday daytime was harder to call than Saturday evening: v1 scored 0.604 live on Saturday but
+0.466 on Sunday's replies. On the same Sunday buses v2 cut wrong warnings from 141 to 88 and
+kept recall (122 vs 123 caught). Wrong warnings left: 64 came 2 to 3 min apart, 12 came 3 to
+5 min, 12 more than 5 min. Data: `data/run2-v2/eval.json`, `eval-v1-replay.json`.

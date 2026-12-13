@@ -1,5 +1,5 @@
 {
-  "pending": true,
+  "pending": false,
   "change": "Warn only when the two buses are predicted within 90 s of each other, down from 2 minutes, and keep the warning while the first bus is at the stop.",
   "runs": [
     {
@@ -82,19 +82,86 @@
     {
       "key": "run2",
       "label": "Second run",
-      "pending": true,
+      "pending": false,
       "rule": "v2",
       "rule_text": "Warn when the next two buses are due within 90 s of each other, and keep warning while the first is at the stop.",
       "stops": 10,
-      "hours": null,
-      "window": null,
-      "warnings": null,
-      "real": null,
-      "false": null,
-      "missed": null,
-      "precision": null,
-      "recall": null,
-      "causes": []
+      "hours": 9.0,
+      "window": "Sun 13 Dec, 10:00 am to 7:00 pm",
+      "warnings": 210,
+      "real": 122,
+      "false": 88,
+      "missed": 53,
+      "precision": 0.581,
+      "recall": 0.697,
+      "causes": [
+        {
+          "cause": "The buses came 2 to 3 min apart",
+          "count": 64
+        },
+        {
+          "cause": "They came 3 to 5 min apart",
+          "count": 12
+        },
+        {
+          "cause": "They came more than 5 min apart",
+          "count": 12
+        }
+      ],
+      "where": {
+        "total": 175,
+        "services": [
+          {
+            "name": "190",
+            "count": 43
+          },
+          {
+            "name": "65",
+            "count": 38
+          },
+          {
+            "name": "7",
+            "count": 24
+          },
+          {
+            "name": "14",
+            "count": 17
+          },
+          {
+            "name": "16",
+            "count": 14
+          }
+        ],
+        "stops": [
+          {
+            "name": "Winsland Hse",
+            "count": 33
+          },
+          {
+            "name": "Somerset Stn",
+            "count": 33
+          },
+          {
+            "name": "SMU",
+            "count": 19
+          },
+          {
+            "name": "Dhoby Ghaut Stn Exit B",
+            "count": 18
+          },
+          {
+            "name": "Bencoolen Stn Exit B",
+            "count": 16
+          }
+        ]
+      },
+      "old_rule_same_day": {
+        "warnings": 264,
+        "real": 123,
+        "false": 141,
+        "precision": 0.466,
+        "recall": 0.703
+      }
     }
   ]
 }

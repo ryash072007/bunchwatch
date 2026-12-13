@@ -21,5 +21,8 @@ export const config = {
    * One plain accuracy line for riders in the About sheet, from the measured field test.
    * Null until the current rule's run is scored: never write a number that isn't measured.
    */
-  accuracy: null as string | null,
+  accuracy:
+    "How often it's right: at ten busy stops on Sunday 13 December, 6 in 10 warnings were right and 7 in 10 bunches got a warning in time." as
+      | string
+      | null,
 } as const;

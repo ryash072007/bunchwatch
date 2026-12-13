@@ -40,7 +40,7 @@ or tested: that story lives in this shot, the README and the write-up.
 ## Shot 5: What we changed
 - Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
 - Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
-- Says: TODO: what the first run found, what I changed and what the second run measured, one measured number each.
+- Says: [steady] On Saturday I checked every warning against the buses that really came. Most wrong ones were pairs the feed put just under two minutes apart. So now it only warns inside ninety seconds, and keeps warning while the first bus is at the stop. On Sunday's buses, that cut wrong warnings from 141 to 88. It still caught seven bunches in ten.
 
 ## Shot 6: Close
 - Does: back on the stop board, flips Replay to Live

@@ -1,6 +1,7 @@
 <!doctype html>
 <!--
-  Shot 5 of the video only, never part of the app: the field test story.
+  Shot 5 of the video only, never part of the app: the field test story. Both cards are
+  Sunday's buses: the new rule live, the old rule replayed over the same recorded replies.
   demo.spec.ts fills the {{...}} slots from fieldtest/results.json; a run that is not
   scored yet shows "measuring", and the video is not cut until both are measured.
 -->
@@ -25,6 +26,7 @@
   .sub { margin-top: 6px; font-size: 22px; color: #d8d0e0; }
   .change { margin-top: 40px; font-size: 32px; line-height: 1.35; }
   .change b { color: #e8a04a; }
+  .sat { margin-top: 14px; font-size: 22px; color: #b9b0c4; }
 </style>
 </head>
 <body>
@@ -33,23 +35,24 @@
     <h1>What I changed</h1>
     <div class="runs">
       <div class="run" data-testid="slide-run1">
-        <div class="label">First run</div>
-        <div class="when">{{run1_when}}</div>
+        <div class="label">Old rule</div>
+        <div class="when">{{when}}, same buses</div>
         <div class="stats">
-          <div><div class="big {{run1_cls}}">{{run1_precision}}</div><div class="sub">of warnings were right</div></div>
-          <div><div class="big {{run1_cls}}">{{run1_recall}}</div><div class="sub">of bunches caught</div></div>
+          <div><div class="big {{cls}}">{{old_precision}}</div><div class="sub">of warnings were right</div></div>
+          <div><div class="big {{cls}}">{{old_recall}}</div><div class="sub">of bunches caught</div></div>
         </div>
       </div>
       <div class="run after" data-testid="slide-run2">
-        <div class="label">Second run</div>
-        <div class="when">{{run2_when}}</div>
+        <div class="label">New rule</div>
+        <div class="when">{{when}}, live</div>
         <div class="stats">
-          <div><div class="big {{run2_cls}}">{{run2_precision}}</div><div class="sub">of warnings were right</div></div>
-          <div><div class="big {{run2_cls}}">{{run2_recall}}</div><div class="sub">of bunches caught</div></div>
+          <div><div class="big {{cls}}">{{new_precision}}</div><div class="sub">of warnings were right</div></div>
+          <div><div class="big {{cls}}">{{new_recall}}</div><div class="sub">of bunches caught</div></div>
         </div>
       </div>
     </div>
     <p class="change" data-testid="slide-change"><b>The change:</b> {{change}}</p>
+    <p class="sat" data-testid="slide-before">{{before}}</p>
   </div>
 </body>
 </html>
