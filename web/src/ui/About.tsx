@@ -33,8 +33,8 @@ export function About() {
             </p>
             {config.accuracy && <p data-testid="about-accuracy">{config.accuracy}</p>}
             <p className="text-muted">
-              Replay plays back a real busy moment at a stop in town, so you can see a warning at any hour. Switch to
-              Live for the buses right now.
+              Recording plays back a real busy moment from LTA&apos;s feed, so there&apos;s something to see at any hour,
+              even when buses aren&apos;t running. Live now shows the buses right now.
             </p>
           </div>
         </DialogContent>

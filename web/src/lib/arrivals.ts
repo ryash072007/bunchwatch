@@ -84,9 +84,9 @@ export function useArrivals(stop: string | null, wantLive: boolean, rec: string 
 export const etaNow = (eta_s: number, fetchedAt: number, now: number) =>
   eta_s - Math.max(0, now - fetchedAt) / 1000;
 
-/** "Arr" under a minute, else whole minutes. */
+/** "Now" under a minute, else whole minutes. */
 export function minutesLabel(s: number): { big: string; unit: string } {
-  if (s < 60) return { big: "Arr", unit: "" };
+  if (s < 60) return { big: "Now", unit: "" };
   return { big: String(Math.floor(s / 60)), unit: "min" };
 }
 

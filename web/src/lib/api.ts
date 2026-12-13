@@ -191,3 +191,14 @@ export const getCityReplay = (signal?: AbortSignal) =>
 
 export const nearStops = (lat: number, lon: number, signal?: AbortSignal) =>
   request<(Stop & { m: number })[]>(`/api/stops/near?lat=${lat}&lon=${lon}`, signal);
+
+export interface Patterns {
+  hours_recorded: number;
+  total: number;
+  hours: number[];
+  coverage_min: Record<string, number>;
+  stops: { code: string; name: string; total: number; per_hour: number[] }[];
+  services: { svc: string; count: number }[];
+}
+
+export const getPatterns = (signal?: AbortSignal) => request<Patterns>("/api/patterns", signal);

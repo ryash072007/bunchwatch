@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { searchServices, type RouteStop, type ServiceHit } from "@/lib/api";
 import { bunchedPairs, gapWords, nextStop, useRadar } from "@/lib/radar";
-import { ModeSwitch, momentAt } from "@/pages/Board";
+import { momentAt } from "@/pages/Board";
 import { AppShell } from "@/ui/AppShell";
 import { Loading } from "@/ui/Loading";
 import { RouteLine } from "@/ui/RouteLine";
 import { RouteMap } from "@/ui/RouteMap";
+import { Key, Legend, PageIntro, SourceBar } from "@/ui/SourceBar";
 import { TOUR_START } from "@/ui/Tour";
 
 const POPULAR = ["190", "65", "7", "14", "16", "174", "36", "2"];
@@ -110,22 +111,21 @@ export function Radar() {
 
   return (
     <AppShell>
-      <div className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
-        <div>
-          <p className="hp-subtitle">Every bus on the route</p>
-          <h1 className="hp-heading mt-2 text-[clamp(36px,5vw,56px)]" data-testid="radar-title">
-            Route radar · {svc}
-          </h1>
-          {end && (
-            <p className="mt-1 text-muted" data-testid="radar-meta">
-              {end.from} to {end.to} · {end.km.toFixed(1)} km · {end.stops} stops
-            </p>
-          )}
-        </div>
-        <ServicePicker onPick={(s) => pick(s)} />
-      </div>
+      <PageIntro
+        kicker="Your route"
+        testid="radar-title"
+        title={<>Where is every {svc}?</>}
+        lead={
+          <span data-testid="radar-meta">
+            Every bus on the {svc}&apos;s whole route{end ? `, ${end.from} to ${end.to} (${end.km.toFixed(0)} km)` : ""}. Buses
+            that bunch up leave a long gap behind them, and that gap is the wait everyone further down the road gets.
+          </span>
+        }
+        aside={<ServicePicker onPick={(s) => pick(s)} />}
+      />
 
       <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="popular">
+        <span className="text-sm font-semibold">Busy routes:</span>
         {POPULAR.map((s) => (
           <button
             key={s}
@@ -138,12 +138,9 @@ export function Radar() {
             {s}
           </button>
         ))}
-      </div>
-
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <ModeSwitch live={live} onChange={setLive} />
         {radar.ends.length > 1 && (
-          <div className="hp-card inline-flex gap-1 p-1" role="group" aria-label="Direction" data-testid="direction">
+          <div className="ml-auto inline-flex items-center gap-1" role="group" aria-label="Direction" data-testid="direction">
+            <span className="mr-1 text-sm font-semibold">Heading:</span>
             {radar.ends.map((e) => (
               <button
                 key={e.direction}
@@ -151,47 +148,41 @@ export function Radar() {
                 data-testid={`dir-${e.direction}`}
                 aria-pressed={e.direction === direction}
                 onClick={() => pick(svc, e.direction)}
-                className={`rounded-btn px-3 py-1.5 text-sm font-semibold ${
-                  e.direction === direction ? "bg-[var(--ghost-bg)] text-ink" : "text-muted hover:text-ink"
-                }`}
+                className="hp-chip"
+                data-on={e.direction === direction ? "true" : "false"}
               >
-                To {e.to}
+                to {e.to}
               </button>
             ))}
           </div>
         )}
-        {radar.shown === "replay" && frame && (
-          <span className="hp-chip" data-on="true" data-testid="radar-replay-badge">
-            <button
-              type="button"
-              aria-label={radar.playing ? "Pause" : "Play"}
-              onClick={() => radar.setPlaying(!radar.playing)}
-              data-testid="radar-play"
-              className="text-accent"
-            >
-              {radar.playing ? <Pause size={14} /> : <Play size={14} />}
-            </button>
-            <span data-testid="radar-when">
-              {momentAt(frame.t)} on the {svc}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLive(true)}
-              className="font-semibold text-accent underline-offset-4 hover:underline"
-              data-testid="radar-to-live"
-            >
-              Switch to live
-            </button>
-          </span>
-        )}
-        {radar.shown === "live" && <span className="hp-live" data-testid="radar-live-badge">LIVE</span>}
-        {radar.liveDown && <span className="text-sm text-muted">Live feed unavailable</span>}
-        {radar.noReplay && !live && (
-          <span className="text-sm text-muted" data-testid="radar-no-replay">
-            No replay for this route, so this is live.
-          </span>
-        )}
       </div>
+
+      <SourceBar
+        live={live}
+        onLive={setLive}
+        shown={radar.shown}
+        when={frame && radar.shown === "replay" ? `${momentAt(frame.t)} on the ${svc}` : undefined}
+        liveDown={radar.liveDown}
+        prefix="radar-"
+        controls={
+          <button
+            type="button"
+            aria-label={radar.playing ? "Pause" : "Play"}
+            onClick={() => radar.setPlaying(!radar.playing)}
+            data-testid="radar-play"
+            className="inline-flex items-center gap-1 rounded-btn border border-[var(--card-border)] px-2 py-0.5 text-xs font-semibold text-accent"
+          >
+            {radar.playing ? <Pause size={12} /> : <Play size={12} />}
+            {radar.playing ? "Pause" : "Play"}
+          </button>
+        }
+      />
+      {radar.noReplay && !live && (
+        <p className="mb-4 text-sm text-muted" data-testid="radar-no-replay">
+          There&apos;s no recording of the {svc}, so this is live.
+        </p>
+      )}
 
       {radar.shown === "replay" && radar.count > 1 && (
         <input
@@ -211,25 +202,51 @@ export function Radar() {
       {frame && (
         <>
           <div className="mb-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
-            <Stat label="buses on the road" value={String(frame.buses.length)} testid="stat-buses" />
+            <Stat label={`${svc}s on the road`} value={String(frame.buses.length)} testid="stat-buses" />
             <Stat
-              label={pairs.length === 1 ? "pair bunched" : "pairs bunched"}
+              label={pairs.length === 1 ? "pair running together" : "pairs running together"}
               value={String(pairs.length)}
               testid="stat-bunched"
               tone={pairs.length ? "var(--elevated)" : undefined}
             />
-            <Stat label="usual gap between buses" value={gapWords(frame.median_gap_s) || "–"} testid="stat-usual" />
-            <Stat label="longest gap, the wait riders get" value={gapWords(longest?.gap_ahead_s ?? null) || "–"} testid="stat-longest" />
+            <Stat label="usual time between buses" value={gapWords(frame.median_gap_s) || "–"} testid="stat-usual" />
+            <Stat label="longest wait between buses" value={gapWords(longest?.gap_ahead_s ?? null) || "–"} testid="stat-longest" />
           </div>
 
+          <p className="hp-card mb-4 p-4 text-[17px]" data-testid="radar-summary">
+            {frame.buses.length} {svc}s are on the road.{" "}
+            {pairs.length === 0 ? (
+              "None are bunched: they're spread out the way they should be."
+            ) : (
+              <>
+                <b className="text-[var(--elevated)]">
+                  {pairs.length} {pairs.length === 1 ? "pair is" : "pairs are"} running together
+                </b>
+                {pairs[0] && <> (the first near {nextStop(radar.stops, pairs[0][1].km)?.name})</>}.
+              </>
+            )}
+            {longest?.gap_ahead_s != null && longest.gap_ahead_s > 900 && (
+              <>
+                {" "}The longest wait is {gapWords(longest.gap_ahead_s)}, for riders around{" "}
+                {nextStop(radar.stops, longest.km + (longest.gap_ahead_km ?? 0) / 2)?.name}.
+              </>
+            )}
+          </p>
+
           <section className="hp-card mb-4 overflow-x-auto p-3" aria-label="The route as a line">
+            <p className="px-2 pb-1 text-sm font-semibold">
+              The route as a line, buses moving left to right towards {end?.to ?? "the end"} →
+            </p>
             <RouteLine stops={radar.stops} buses={frame.buses} onStop={openStop} focus={focus} />
-            <div className="flex flex-wrap gap-4 px-2 pt-1 text-xs text-muted">
-              <span><i className="mr-1 inline-block size-2.5 rounded-full bg-[var(--safe)]" />Seats</span>
-              <span><i className="mr-1 inline-block size-2.5 rounded-full bg-[var(--elevated)]" />Standing</span>
-              <span><i className="mr-1 inline-block size-2.5 rounded-full bg-[var(--critical)]" />Packed</span>
-              <span><i className="mr-1 inline-block h-1.5 w-5 rounded bg-[var(--elevated)]" />Bunched pair</span>
-              <span>Tap a stop to open its board</span>
+            <div className="px-2 pt-1">
+              <Legend>
+                <span>Each dot is a bus:</span>
+                <Key color="var(--safe)" label="seats" />
+                <Key color="var(--elevated)" label="standing" />
+                <Key color="var(--critical)" label="packed" />
+                <Key color="var(--elevated)" bar label="two buses running together" />
+                <span>Numbers are the time between buses. Tap a stop to see its board.</span>
+              </Legend>
             </div>
           </section>
 
@@ -241,7 +258,7 @@ export function Radar() {
               focus={focusBus ? [focusBus.lat, focusBus.lon] : null}
             />
             <aside className="flex flex-col gap-3" data-testid="radar-pairs">
-              <h2 className="font-display text-2xl font-bold tracking-[.02em]">Bunched now</h2>
+              <h2 className="font-display text-2xl font-bold tracking-[.02em]">Running together now</h2>
               {pairs.length === 0 && (
                 <p className="text-sm text-muted">No bunched pairs on this route right now. The buses are spread out.</p>
               )}
@@ -268,13 +285,6 @@ export function Radar() {
                   </div>
                 );
               })}
-              {longest && longest.gap_ahead_s != null && longest.gap_ahead_s > 600 && (
-                <p className="text-sm" data-testid="radar-longest">
-                  <span className="font-bold">The cost of a bunch:</span> riders near{" "}
-                  {nextStop(radar.stops, longest.km + (longest.gap_ahead_km ?? 0) / 2)?.name} face a{" "}
-                  {gapWords(longest.gap_ahead_s)} gap.
-                </p>
-              )}
             </aside>
           </div>
         </>

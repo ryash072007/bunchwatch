@@ -239,3 +239,9 @@ def city_replay() -> dict[str, Any]:
     r = _city_replay()
     return {"mode": "replay", "stops": _city_stops(),
             "frames": [{"t": f["t"], "flags": f["stops"]} for f in r["frames"]]}  # fmt: skip
+
+
+@app.get("/api/patterns")
+def patterns() -> dict[str, Any]:
+    """When and where buses bunched at the busy stops, from recorded LTA replies."""
+    return json.loads((DATA / "patterns.json").read_text("utf-8"))

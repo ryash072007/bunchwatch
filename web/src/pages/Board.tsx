@@ -1,4 +1,4 @@
-import { Bell, BellRing, LocateFixed } from "lucide-react";
+import { Bell, BellRing, Lightbulb, LocateFixed } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -25,6 +25,7 @@ import {
   useNow,
 } from "@/lib/arrivals";
 import { useWatch } from "@/lib/watch";
+import { Key, Legend, PageIntro, SourceBar } from "@/ui/SourceBar";
 import { AppShell, StatusPill } from "@/ui/AppShell";
 import { Loading } from "@/ui/Loading";
 import { PairMap } from "@/ui/PairMap";
@@ -145,28 +146,6 @@ function NearMe({ onPick }: { onPick: (code: string) => void }) {
   );
 }
 
-export function ModeSwitch({ live, onChange }: { live: boolean; onChange: (live: boolean) => void }) {
-  const opt = (isLive: boolean, label: string) => (
-    <button
-      type="button"
-      data-testid={isLive ? "mode-live" : "mode-replay"}
-      aria-pressed={live === isLive}
-      onClick={() => onChange(isLive)}
-      className={`rounded-btn px-4 py-1.5 text-sm font-bold transition-colors ${
-        live === isLive ? "bg-primary text-on-primary" : "text-muted hover:text-ink"
-      }`}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div className="hp-card inline-flex gap-1 p-1" role="group" aria-label="Data source" data-testid="mode-switch" data-mode={live ? "live" : "replay"}>
-      {opt(false, "Replay")}
-      {opt(true, "Live")}
-    </div>
-  );
-}
-
 /** LTA's bus type: a double decker with seats has far more room than a single decker. */
 const BUS_TYPE: Record<NonNullable<Bus["type"]>, string> = { SD: "single deck", DD: "double deck", BD: "bendy" };
 
@@ -205,7 +184,7 @@ function BusRow({
       )}
       {!bus.monitored && (
         <span className="text-xs text-muted" title="LTA has no live position for this bus; the time is from the timetable">
-          scheduled
+          timetable time
         </span>
       )}
       {missed && (
@@ -271,7 +250,6 @@ function ServiceCard({
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-[34px] leading-none font-bold tracking-[.02em]">{s.svc}</h2>
         <span className="flex items-center gap-2">
-          {s.operator && <span className="font-mono text-[11px] text-muted">{s.operator}</span>}
           {onWatch && (
             <button
               type="button"
@@ -280,9 +258,14 @@ function ServiceCard({
               aria-label={watching ? `Stop watching the ${s.svc}` : `Watch the ${s.svc}`}
               title={watching ? "Stop watching" : "Watch this bus: get told when to leave"}
               data-testid={`watch-${s.svc}`}
-              className={`rounded-btn p-1.5 transition-colors ${watching ? "bg-[var(--accent)] text-on-primary" : "text-muted hover:text-ink"}`}
+              className={`inline-flex items-center gap-1 rounded-btn border px-2 py-1 text-xs font-semibold transition-colors ${
+                watching
+                  ? "border-transparent bg-[var(--accent)] text-on-primary"
+                  : "border-[var(--card-border)] text-muted hover:text-ink"
+              }`}
             >
-              {watching ? <BellRing size={16} /> : <Bell size={16} />}
+              {watching ? <BellRing size={14} /> : <Bell size={14} />}
+              {watching ? "Watching" : "Watch"}
             </button>
           )}
         </span>
@@ -324,6 +307,73 @@ function ServiceCard({
         </p>
       )}
     </section>
+  );
+}
+
+/** The answer first: what to do at this stop right now, in one line. */
+function BestMove({
+  data,
+  fetchedAt,
+  now,
+  walk,
+  onOpen,
+}: {
+  data: NonNullable<ReturnType<typeof useArrivals>["data"]>;
+  fetchedAt: number;
+  now: number;
+  walk: number;
+  onOpen: (svc: string) => void;
+}) {
+  const bunched = data.services.filter((s) => s.bunch);
+  let tone = "var(--safe)";
+  let line: React.ReactNode = "No bunching here right now. The buses are spread out: take whichever comes first.";
+  let open: string | null = null;
+  if (bunched.length) {
+    const s = bunched[0];
+    const b = s.bunch!;
+    tone = "var(--elevated)";
+    open = s.svc;
+    line = (
+      <>
+        Two <b>{s.svc}</b>s are about to arrive {b.gap} s apart. {adviceLine(b.advice, b.load2)}
+        {bunched.length > 1 && ` ${bunched.length - 1} more service${bunched.length > 2 ? "s are" : " is"} bunched too.`}
+      </>
+    );
+  } else {
+    for (const s of data.services) {
+      const left = s.buses.map((bus) => etaNow(bus.eta_s, fetchedAt, now));
+      const first = walk > 0 ? left.findIndex((e) => e >= walk) : 0;
+      const go = first < 0 ? null : letThisOneGo(s.buses.slice(first));
+      if (go) {
+        tone = "var(--accent)";
+        line = (
+          <>
+            On the <b>{s.svc}</b>, let the next bus go: the one {go.later_min} min after it has {LOAD_WORDS[go.load]}.
+          </>
+        );
+        break;
+      }
+    }
+  }
+  return (
+    <div
+      className="hp-card mb-4 flex flex-wrap items-center gap-3 p-4"
+      style={{ borderColor: tone, boxShadow: `0 0 0 1px ${tone}, var(--card-shadow)` }}
+      data-testid="best-move"
+    >
+      <Lightbulb size={22} style={{ color: tone }} aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-bold tracking-[.14em] uppercase" style={{ color: tone }}>
+          Your best move
+        </p>
+        <p className="text-[17px]">{line}</p>
+      </div>
+      {open && (
+        <button type="button" className="hp-btn hp-btn-ghost" onClick={() => onOpen(open!)} data-testid="best-move-map">
+          See them on the map
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -381,64 +431,55 @@ export function Board() {
     setParams({ stop: r.stop.code, rec: r.id });
   };
 
+  // A stop with no recording goes straight to live: nothing to choose.
+  useEffect(() => {
+    if (feed.noReplay && !live) setLive(true);
+  }, [feed.noReplay, live]);
+
   const data = feed.data;
   const pairService = open ? data?.services.find((s) => s.svc === open) : undefined;
 
   return (
     <AppShell>
-      <div className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
-        <div>
-          <p className="hp-subtitle">{config.subtitle}</p>
-          <h1 className="hp-heading mt-2 text-[clamp(36px,5vw,56px)]" data-testid="page-title">
-            {data ? data.stop.name : "Stop board"}
-          </h1>
-          {data && (
-            <p className="mt-1 text-muted" data-testid="stop-meta">
-              {data.stop.road} · <span className="font-mono">{data.stop.code}</span>
-            </p>
-          )}
-        </div>
-        <div className="flex w-full max-w-[420px] flex-col gap-2">
-          <StopSearch onPick={pick} />
-          <NearMe onPick={pick} />
-        </div>
-      </div>
+      <PageIntro
+        kicker="Your stop"
+        testid="page-title"
+        title={data ? data.stop.name : "Which bus should I get on?"}
+        lead={
+          data ? (
+            <span data-testid="stop-meta">
+              {data.stop.road} · <span className="font-mono">{data.stop.code}</span> · every bus due here, how full it is,
+              and a warning when two of the same bus are about to arrive together.
+            </span>
+          ) : (
+            "Pick your stop. You'll see every bus due there, how full each one is, and a warning when two of the same bus are about to arrive together."
+          )
+        }
+        aside={
+          <div className="flex w-full max-w-[420px] flex-col gap-2">
+            <StopSearch onPick={pick} />
+            <NearMe onPick={pick} />
+          </div>
+        }
+      />
 
       {stop && (
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <ModeSwitch live={live} onChange={setLive} />
-          {feed.shown === "replay" && data && (
-            <span className="hp-chip" data-on="true" data-testid="replay-badge">
-              <span data-testid="replay-when">
-                {momentAt(data.t)} at {data.stop.name}
-              </span>
-              <button
-                type="button"
-                onClick={() => setLive(true)}
-                className="font-semibold text-accent underline-offset-4 hover:underline"
-                data-testid="replay-to-live"
-              >
-                Switch to live
-              </button>
-            </span>
-          )}
-          {feed.shown === "live" && data && (
-            <span className="hp-live" data-testid="live-badge">
-              LIVE
-            </span>
-          )}
-          {live && feed.liveDown && (
-            <span className="text-sm text-muted" data-testid="live-unavailable">
-              Live feed unavailable
-            </span>
-          )}
-          {feed.error && <span className="text-sm text-muted">{feed.error}</span>}
-        </div>
+        <SourceBar
+          live={live}
+          onLive={setLive}
+          shown={data ? feed.shown : null}
+          when={data ? `${momentAt(data.t)} at ${data.stop.name}` : undefined}
+          liveDown={live && feed.liveDown}
+          fetchedAt={feed.fetchedAt}
+        />
       )}
+      {stop && feed.error && <p className="mb-4 text-sm text-muted">{feed.error}</p>}
+
+      {data && <BestMove data={data} fetchedAt={feed.fetchedAt} now={now} walk={walk * 60} onOpen={setOpen} />}
 
       {stop && data && (
-        <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="How far you are from the stop" data-testid="walk">
-          <span className="text-sm text-muted">How far are you from the stop?</span>
+        <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="How far you are from the stop" data-testid="walk">
+          <span className="text-sm font-semibold">How far are you from the stop?</span>
           {[0, 3, 5, 8].map((m) => (
             <button
               key={m}
@@ -449,15 +490,16 @@ export function Board() {
               data-testid={`walk-${m}`}
               onClick={() => setWalk(m)}
             >
-              {m === 0 ? "At the stop" : `${m} min`}
+              {m === 0 ? "At the stop" : `${m} min walk`}
             </button>
           ))}
+          <span className="text-xs text-muted">Buses you can&apos;t make in time fade out.</span>
         </div>
       )}
 
       {!live && recordings.length > 1 && (
-        <div className="mb-5 flex flex-wrap items-center gap-2" data-testid="replay-chips">
-          <span className="text-sm text-muted">Busy moments to replay:</span>
+        <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="replay-chips">
+          <span className="text-sm font-semibold">More recorded busy moments:</span>
           {recordings.map((r) => (
             <button
               key={r.id}
@@ -475,6 +517,19 @@ export function Board() {
         </div>
       )}
 
+      {data && (
+        <div className="mb-3">
+          <Legend>
+            <span className="font-semibold text-ink">How to read a card:</span>
+            <span>the big number is the bus service, then its next buses in minutes</span>
+            <Key color="var(--safe)" label="Seats" />
+            <Key color="var(--elevated)" label="Standing" />
+            <Key color="var(--critical)" label="Packed" />
+            <Key color="var(--elevated)" bar label="Amber card: two buses about to arrive together" />
+          </Legend>
+        </div>
+      )}
+
       {!stop && (
         <p className="hp-card max-w-[34em] p-4 text-muted" data-testid="board-empty">
           Pick a stop to see the next three buses on every service, and how full each one is.
@@ -482,7 +537,7 @@ export function Board() {
       )}
       {stop && !data && feed.noReplay && (
         <p className="hp-card max-w-[34em] p-4 text-muted" data-testid="no-replay">
-          There's no replay for this stop. Switch to Live to see its buses.
+          There&apos;s no recording for this stop, so here are its buses live.
         </p>
       )}
       {stop && !data && !feed.noReplay && !feed.error && (

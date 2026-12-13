@@ -114,6 +114,9 @@ test.describe("Demo", () => {
     await page.goto("/");
     await expect(page.getByTestId("hero-title")).toBeVisible();
     await expect(page.getByTestId("hero-hook")).toBeVisible();
+    await expect(page.getByTestId("right-now")).toBeVisible();
+    await expect(page.getByTestId("how-bunching")).toBeVisible();
+    await expect(page.getByTestId("tools")).toBeVisible();
   });
 
   shot(2, "Stop board", async () => {
@@ -170,14 +173,21 @@ test.describe("Demo", () => {
     await expect(page.locator('[data-testid^="city-stop-"]').first()).toBeVisible({ timeout: 10_000 });
   });
 
-  shot(8, "What we changed", async () => {
+  shot(8, "When and where", async () => {
+    await page.getByTestId("nav-patterns").click();
+    await expect(page.getByTestId("heatmap")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("pattern-facts")).toContainText("bunches in");
+    await expect(page.getByTestId("service-bar-190")).toBeVisible();
+  });
+
+  shot(9, "What we changed", async () => {
     // The field test story is told in the video only, never in the app.
     await page.setContent(changedSlide());
     await expect(page.getByTestId("slide-changed")).toBeVisible();
     await expect(page.getByTestId("slide-change")).not.toContainText("{{");
   });
 
-  shot(9, "Close", async () => {
+  shot(10, "Close", async () => {
     await page.goto("/board?stop=08041");
     await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("mode-live").click();
@@ -271,6 +281,21 @@ test.describe("Tour", () => {
     await expect(first).toBeVisible({ timeout: 10_000 });
     await first.click();
     await expect(tp).toHaveURL(/\/board\?stop=/);
+  });
+
+  test("Patterns: hover says what a square means, and there is a table view", async () => {
+    await tp.goto("/patterns?tour=0");
+    await expect(tp.getByTestId("heatmap")).toBeVisible({ timeout: 10_000 });
+    await tp.getByTestId("heat-cell").first().hover();
+    await expect(tp.getByTestId("pattern-tip")).toContainText(/an hour|No bunches/);
+    await tp.getByTestId("pattern-table-toggle").click();
+    await expect(tp.getByTestId("pattern-table")).toContainText("Somerset Stn");
+  });
+
+  test("Board: the best move comes first, and the bell watches a bus", async () => {
+    await tp.goto("/board?stop=08041&tour=0");
+    await expect(tp.getByTestId("best-move")).toContainText(/Your best move/i);
+    await expect(tp.getByTestId("replay-badge")).toContainText("Playing a recording from");
   });
 
   test("Walk time: buses you can't reach fade out", async () => {

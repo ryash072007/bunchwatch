@@ -11,6 +11,7 @@ export const NAV = [
   { to: "/board", label: "Board", testid: "nav-board" },
   { to: "/radar", label: "Radar", testid: "nav-radar" },
   { to: "/city", label: "City", testid: "nav-city" },
+  { to: "/patterns", label: "Patterns", testid: "nav-patterns" },
 ];
 
 /** The name and the nav links, shared by every screen. */

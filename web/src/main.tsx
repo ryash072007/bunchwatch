@@ -9,6 +9,7 @@ import { Board } from "@/pages/Board";
 import { Landing } from "@/pages/Landing";
 import { Radar } from "@/pages/Radar";
 import { City } from "@/pages/City";
+import { Patterns } from "@/pages/Patterns";
 import { getHealth } from "@/lib/api";
 import { Tour } from "@/ui/Tour";
 
@@ -29,6 +30,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/board" element={<Board />} />
         <Route path="/radar" element={<Radar />} />
         <Route path="/city" element={<City />} />
+        <Route path="/patterns" element={<Patterns />} />
         <Route path="*" element={<Landing />} />
       </Routes>
       <Tour />

@@ -5,9 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getCity, getCityReplay, type CityFlag, type CityFrame, type Stop } from "@/lib/api";
 import { LOAD_WORDS } from "@/lib/arrivals";
-import { ModeSwitch, momentAt } from "@/pages/Board";
+import { momentAt } from "@/pages/Board";
 import { AppShell } from "@/ui/AppShell";
 import { Loading } from "@/ui/Loading";
+import { PageIntro, SourceBar } from "@/ui/SourceBar";
 import { TOUR_START } from "@/ui/Tour";
 
 const STEP_MS = 1_500;
@@ -33,6 +34,9 @@ function useCity(live: boolean) {
       .then((r) => {
         setStops(r.stops);
         setFrames(r.frames);
+        // Open on the busiest moment of the half hour.
+        const n = r.frames.map((f) => Object.values(f.flags).reduce((a, v) => a + v.length, 0));
+        setIndex(n.indexOf(Math.max(...n)));
       })
       .catch((e) => !(e instanceof DOMException) && setError("Couldn't reach Bunchwatch. Retrying…"));
     return () => ctl.abort();
@@ -191,30 +195,32 @@ export function City() {
 
   return (
     <AppShell>
-      <div className="pt-6 pb-5">
-        <p className="hp-subtitle">Ten busy stops, Orchard to Bras Basah</p>
-        <h1 className="hp-heading mt-2 text-[clamp(36px,5vw,56px)]" data-testid="city-title">
-          Bunched right now
-        </h1>
-      </div>
+      <PageIntro
+        kicker="Across the city"
+        testid="city-title"
+        title="Where is it bunching now?"
+        lead="Ten of the busiest stops in town, from Orchard Road to Bras Basah, at once. A stop lights up amber when two of the same bus are about to arrive there together, and the number on it says how many services that's happening to."
+      />
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <ModeSwitch live={live} onChange={setLive} />
-        {city.shown === "replay" && frame && (
-          <span className="hp-chip" data-on="true" data-testid="city-replay-badge">
-            <button type="button" aria-label={city.playing ? "Pause" : "Play"} onClick={() => city.setPlaying(!city.playing)} className="text-accent">
-              {city.playing ? <Pause size={14} /> : <Play size={14} />}
-            </button>
-            <span data-testid="city-when">{momentAt(frame.t)} in the city centre</span>
-            <button type="button" onClick={() => setLive(true)} className="font-semibold text-accent underline-offset-4 hover:underline" data-testid="city-to-live">
-              Switch to live
-            </button>
-          </span>
-        )}
-        {city.shown === "live" && <span className="hp-live" data-testid="city-live-badge">LIVE</span>}
-        {live && !city.liveDown && city.shown !== "live" && <span className="text-sm text-muted">Asking every stop…</span>}
-        {city.liveDown && <span className="text-sm text-muted">Live feed unavailable</span>}
-      </div>
+      <SourceBar
+        live={live}
+        onLive={setLive}
+        shown={city.shown}
+        when={frame && city.shown === "replay" ? `${momentAt(frame.t)} in the city centre` : undefined}
+        liveDown={city.liveDown}
+        prefix="city-"
+        controls={
+          <button
+            type="button"
+            aria-label={city.playing ? "Pause" : "Play"}
+            onClick={() => city.setPlaying(!city.playing)}
+            className="inline-flex items-center gap-1 rounded-btn border border-[var(--card-border)] px-2 py-0.5 text-xs font-semibold text-accent"
+          >
+            {city.playing ? <Pause size={12} /> : <Play size={12} />}
+            {city.playing ? "Pause" : "Play"}
+          </button>
+        }
+      />
 
       {!frame && <Loading what="route" error={city.error} />}
 
@@ -223,26 +229,28 @@ export function City() {
           <div className="mb-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
             <div className="hp-card px-4 py-3" data-testid="city-stat-bunches">
               <div className="font-display text-[40px] leading-none font-bold" style={total ? { color: "var(--elevated)" } : undefined}>{total}</div>
-              <div className="mt-1 text-sm text-muted">bunched pairs on their way</div>
+              <div className="mt-1 text-sm text-muted">pairs of buses about to arrive together</div>
             </div>
             <div className="hp-card px-4 py-3">
               <div className="font-display text-[40px] leading-none font-bold">{rows.length} <span className="text-2xl text-muted">/ {city.stops.length}</span></div>
-              <div className="mt-1 text-sm text-muted">stops with a bunch coming</div>
+              <div className="mt-1 text-sm text-muted">stops where it&apos;s happening</div>
             </div>
             <div className="hp-card px-4 py-3">
               <div className="font-display text-[40px] leading-none font-bold">{services.size}</div>
-              <div className="mt-1 text-sm text-muted">services bunched</div>
+              <div className="mt-1 text-sm text-muted">bus services affected</div>
             </div>
           </div>
           {city.shown === "replay" && city.frames.length > 1 && (
             <div className="mb-4">
+              <p className="mb-1 text-sm font-semibold">How many pairs were bunched through the half hour. Tap a bar to jump there.</p>
               <Timeline frames={city.frames} index={city.index} onSeek={city.setIndex} />
             </div>
           )}
           <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
             <CityMap stops={city.stops} flags={frame.flags} />
             <aside className="flex flex-col gap-3" data-testid="city-list">
-              {rows.length === 0 && <p className="text-sm text-muted">No bunches at these stops right now.</p>}
+              <h2 className="font-display text-2xl font-bold tracking-[.02em]">What to do at each stop</h2>
+              {rows.length === 0 && <p className="text-sm text-muted">No bunching at these stops right now. Good time to travel.</p>}
               {rows.map(({ stop, flags }) => (
                 <div key={stop.code} className="hp-card p-3" data-testid={`city-stop-${stop.code}`}>
                   <Link to={`/board?stop=${stop.code}`} className="font-bold underline-offset-4 hover:underline">

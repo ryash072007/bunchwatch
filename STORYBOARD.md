@@ -5,7 +5,7 @@ Tagline: Let the full one go.
 End: Let the full one go.
 Event: devpost
 
-About two minutes, 9 shots. The storyboard is the spec: anything that isn't in a shot
+About two minutes, 10 shots. The storyboard is the spec: anything that isn't in a shot
 doesn't get built. `demo/demo.spec.ts` has one test per shot with the same title.
 Voiceover markup: `[emotion]`, `*stress*`, `[pause]`.
 
@@ -19,7 +19,7 @@ or tested: that story lives in this shot, the README and the write-up.
 
 ## Shot 1: Hook
 - Does: opens the landing page
-- Shows: the name, the line "Two buses, one stop, forty seconds apart" and a photo-style illustration of two buses nose to tail
+- Shows: the name, the line "Two buses, one stop, forty seconds apart", two buses nose to tail, a line on what's bunching in town right now, three pictures of how bunching happens, and the three ways in: your stop, your route, the city
 - Says: [calm] At a busy stop in Singapore, two of the same bus often turn up together, the first one packed and the one right behind it half empty.
 
 ## Shot 2: Stop board
@@ -52,12 +52,17 @@ or tested: that story lives in this shot, the README and the write-up.
 - Shows: ten busy stops from Orchard to Bras Basah on a map, the ones with a bunch coming pulsing amber, a timeline of Sunday evening's half hour, and the list of which buses are bunched where
 - Says: And this is the city centre on Sunday evening, ten busy stops at once, with every bunch on its way.
 
-## Shot 8: What we changed
+## Shot 8: When and where
+- Does: opens Patterns
+- Shows: a heatmap of bunches an hour at ten stops from 10 am to 11 pm, the worst hour (8 pm) and stop (Somerset), and the services that bunch most, with the 190 far ahead
+- Says: Over sixteen hours of the live feed, buses bunched 491 times at these ten stops. Eight pm on Orchard Road is the worst, and four in ten of them were the 190.
+
+## Shot 9: What we changed
 - Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
 - Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
 - Says: [steady] On Saturday I checked every warning against the buses that really came. Most wrong ones were pairs the feed put just under two minutes apart. So now it only warns inside ninety seconds, and keeps warning while the first bus is at the stop. On Sunday's buses, that cut wrong warnings from 141 to 88. It still caught seven bunches in ten.
 
-## Shot 9: Close
+## Shot 10: Close
 - Does: back on the stop board, flips Replay to Live
 - Shows: the live board for YMCA, then the name and the tagline
 - Says: [warm] Bunchwatch. Let the full one go.
