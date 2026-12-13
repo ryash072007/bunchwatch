@@ -21,9 +21,12 @@ export function Landing() {
           {config.hook}
         </p>
         <TwoBuses className="mx-auto mt-8 w-[min(640px,88vw)]" />
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/board" className="hp-btn hp-btn-primary" data-testid="open-board">
             {config.cta.primary}
+          </Link>
+          <Link to="/radar" className="hp-btn hp-btn-ghost" data-testid="open-radar">
+            See every bus on a route
           </Link>
         </div>
       </main>

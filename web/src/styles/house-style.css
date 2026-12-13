@@ -215,3 +215,19 @@
 @media (prefers-reduced-motion: reduce) {
   .hp-scene-layers svg { animation: none; }
 }
+
+/* Loading: a bar that slides and skeleton blocks that breathe. */
+@keyframes hp-slide { from { left: -35%; } to { left: 100%; } }
+@keyframes hp-breathe { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+.hp-loading-bar { animation: hp-slide 1.1s ease-in-out infinite; }
+.hp-skeleton { background: color-mix(in oklab, var(--text-muted) 18%, transparent); animation: hp-breathe 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hp-loading-bar, .hp-skeleton { animation: none; } }
+/* Leaflet sits under the app's dialogs and menus. */
+.leaflet-container { background: var(--sky-top); font: inherit; }
+.leaflet-pane, .leaflet-top, .leaflet-bottom { z-index: 1; }
+/* City map: one dot per stop, amber and pulsing when a bunch is coming. */
+.hp-city-dot { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: color-mix(in oklab, var(--sky-top) 80%, transparent); border: 2px solid #8f87a3; color: #fff; font: 700 14px/1 var(--font-mono, monospace); }
+.hp-city-dot:not([data-n="0"]) { background: #c77a12; border-color: #f0a23a; box-shadow: 0 0 0 0 rgb(240 162 58 / .6); animation: hp-pulse 1.6s ease-out infinite; }
+@keyframes hp-pulse { to { box-shadow: 0 0 0 16px rgb(240 162 58 / 0); } }
+@media (prefers-reduced-motion: reduce) { .hp-city-dot { animation: none !important; } }

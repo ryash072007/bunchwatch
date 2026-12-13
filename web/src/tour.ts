@@ -19,8 +19,9 @@ export type Side = "below" | "above" | "right" | "left";
 
 /**
  * Starts on the replay of Saturday 12 Dec, 7:53 pm at YMCA (service 65), then the pair
- * map, another busy moment (SMU, service 16), the walk time and Live. Only using the app: no notes on
- * how it was built or tested (playbook/WRITING.md, "The product talks to its user").
+ * map, watching a bus, the whole route on the radar and the city view, which ends on Live.
+ * Only using the app: no notes on how it was built or tested (playbook/WRITING.md,
+ * "The product talks to its user").
  */
 export const TOUR_STEPS: TourStep[] = [
   {
@@ -39,21 +40,22 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     path: "/board?stop=08041",
-    target: '[data-testid="replay-chip-2-smu-16"]',
-    title: "Another busy moment",
-    body: "Saturday 4:53 pm at SMU on Stamford Road, where two 16s came together. Tap it to see that stop.",
+    target: '[data-testid="watch-65"]',
+    title: "Watch your bus",
+    body: "Tap the bell on the 65. Bunchwatch tells you when to leave for it, and warns you when two are about to come together, even with the tab in the background.",
   },
   {
-    path: "/board",
-    target: '[data-testid="walk-5"]',
-    title: "How far away are you?",
-    body: "Say you're a 5 minute walk from the stop: tap 5 min. Buses you can't reach fade out, and the advice moves to the ones you can.",
+    path: "/radar?svc=190&dir=2&pause=1",
+    target: '[data-testid="radar-pair-focus"]',
+    place: "left",
+    title: "Every bus on the route",
+    body: "The whole 190 route, replayed. Each dot is a bus, coloured by how full it is, and the amber stretches are buses bunched together. Tap a pair to find it on the map.",
   },
   {
-    path: "/board",
+    path: "/city",
     target: '[data-testid="mode-live"]',
-    title: "Now, live",
-    body: "Switch to Live to see the buses at this stop right now. Buses run from about 5:30 am to midnight, Singapore time.",
+    title: "Bunched right now",
+    body: "Ten busy stops in the city centre, replayed from Sunday evening. Switch to Live to see them now. Buses run from about 5:30 am to midnight, Singapore time.",
   },
 ];
 

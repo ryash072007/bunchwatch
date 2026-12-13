@@ -145,15 +145,39 @@ test.describe("Demo", () => {
     await expect(page.getByTestId("pair-history")).toContainText("How the gap closed");
   });
 
-  shot(5, "What we changed", async () => {
-    // The field test story is told in the video only, never in the app.
+  shot(5, "Watch my bus", async () => {
     await page.keyboard.press("Escape"); // closes the map
+    await page.getByTestId("watch-65").click();
+    await expect(page.getByTestId("watching-65")).toBeVisible();
+    // On the replay the 65s are bunched, so the warning comes straight away.
+    await expect(page.locator("[data-sonner-toast]").filter({ hasText: /Two 65s|Watching the 65/ }).first()).toBeVisible();
+  });
+
+  shot(6, "Every bus on the route", async () => {
+    await page.goto("/radar?svc=190&dir=2&pause=1"); // held on the busiest recorded moment
+    await expect(page.getByTestId("route-line")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("route-map")).toBeVisible();
+    await expect(page.getByTestId("route-bus").first()).toBeVisible();
+    await expect(page.getByTestId("route-bunch").first()).toBeVisible();
+    await page.getByTestId("radar-pair-focus").first().click(); // the map flies to the pair
+    await page.getByTestId("radar-play").click(); // then it plays on: the buses move along the line
+  });
+
+  shot(7, "Bunched right now", async () => {
+    await page.getByTestId("nav-city").click();
+    await expect(page.getByTestId("city-map")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("city-timeline")).toBeVisible();
+    await expect(page.locator('[data-testid^="city-stop-"]').first()).toBeVisible({ timeout: 10_000 });
+  });
+
+  shot(8, "What we changed", async () => {
+    // The field test story is told in the video only, never in the app.
     await page.setContent(changedSlide());
     await expect(page.getByTestId("slide-changed")).toBeVisible();
     await expect(page.getByTestId("slide-change")).not.toContainText("{{");
   });
 
-  shot(6, "Close", async () => {
+  shot(9, "Close", async () => {
     await page.goto("/board?stop=08041");
     await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("mode-live").click();
@@ -214,6 +238,39 @@ test.describe("Tour", () => {
     await expect(tp.getByTestId("tour")).toHaveAttribute("data-step", "1");
     await expect(tp).toHaveURL(new RegExp(TOUR_STEPS[0].path.split("?")[0]));
     await tp.getByTestId("tour-skip").click();
+  });
+
+  test("Loading: a slow first answer shows what's happening, not a blank page", async () => {
+    await tp.route("**/api/arrivals**", async (r) => {
+      await new Promise((ok) => setTimeout(ok, 7_000));
+      await r.continue();
+    });
+    await tp.goto("/board?stop=08041&tour=0");
+    await expect(tp.getByTestId("board-loading")).toBeVisible();
+    await expect(tp.getByTestId("loading-text")).toContainText(/first load can take up to a minute/, { timeout: 8_000 });
+    await expect(tp.getByTestId("board")).toBeVisible({ timeout: 15_000 });
+    await tp.unroute("**/api/arrivals**");
+  });
+
+  test("Stops near me: outside Singapore it offers busy stops to try", async () => {
+    await tctx.grantPermissions(["geolocation"]);
+    await tctx.setGeolocation({ latitude: 37.39, longitude: -122.08 }); // Mountain View
+    await tp.goto("/board?tour=0");
+    await tp.getByTestId("near-me-button").click();
+    await expect(tp.getByTestId("near-me-far")).toContainText("Bunchwatch covers Singapore");
+    await tctx.setGeolocation({ latitude: 1.2988, longitude: 103.8475 }); // Dhoby Ghaut
+    await tp.reload();
+    await tp.getByTestId("near-me-button").click();
+    await expect(tp.getByTestId("near-me-results")).toContainText(/\d+ m/);
+  });
+
+  test("City: the half hour plays back and every stop links to its board", async () => {
+    await tp.goto("/city?tour=0");
+    await expect(tp.getByTestId("city-timeline")).toBeVisible({ timeout: 15_000 });
+    const first = tp.locator('[data-testid^="city-stop-"] a').first();
+    await expect(first).toBeVisible({ timeout: 10_000 });
+    await first.click();
+    await expect(tp).toHaveURL(/\/board\?stop=/);
   });
 
   test("Walk time: buses you can't reach fade out", async () => {

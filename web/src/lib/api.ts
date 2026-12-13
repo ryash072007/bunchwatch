@@ -93,3 +93,101 @@ export const getArrivals = (stop: string, mode: Mode, at: number, rec: string | 
 
 export const getReplays = (signal?: AbortSignal) => request<Recording[]>("/api/replays", signal);
 
+
+// --- Route radar ---
+
+export interface RouteStop {
+  code: string;
+  name: string;
+  lat: number;
+  lon: number;
+  km: number;
+}
+
+export interface RouteBus {
+  km: number;
+  lat: number;
+  lon: number;
+  load: Load | null;
+  type: Bus["type"];
+  /** Seconds behind the bus ahead, by their arrival at the same stop. */
+  gap_ahead_s: number | null;
+  /** True when the two share no stop we asked, so the gap comes from the distance. */
+  gap_est?: boolean;
+  gap_ahead_km: number | null;
+  bunched: boolean;
+}
+
+export interface RouteEnd {
+  direction: string;
+  from: string | null;
+  to: string | null;
+  km: number;
+  stops: number;
+}
+
+export interface RouteFrame {
+  t: string;
+  buses: RouteBus[];
+  bunched: number;
+  median_gap_s: number | null;
+}
+
+export interface RouteLive extends RouteFrame {
+  svc: string;
+  direction: string;
+  stops: RouteStop[];
+  ends: RouteEnd[];
+  mode: "live";
+}
+
+export interface RouteRecording {
+  id: string;
+  svc: string;
+  direction: string;
+  stops: RouteStop[];
+  frames: RouteFrame[];
+  ends: RouteEnd[];
+  mode: "replay";
+}
+
+export interface ServiceHit {
+  svc: string;
+  directions: RouteEnd[];
+}
+
+export const searchServices = (q: string, signal?: AbortSignal) =>
+  request<ServiceHit[]>(`/api/services?q=${encodeURIComponent(q)}`, signal);
+
+export const getRoute = (svc: string, direction: string, signal?: AbortSignal) =>
+  request<RouteLive>(`/api/route?svc=${encodeURIComponent(svc)}&direction=${direction}`, signal);
+
+export const getRouteReplay = (svc: string, direction: string, signal?: AbortSignal) =>
+  request<RouteRecording>(`/api/route/replay?svc=${encodeURIComponent(svc)}&direction=${direction}`, signal);
+
+export const getRouteReplays = (signal?: AbortSignal) =>
+  request<{ id: string; svc: string; direction: string; start: string; end: string }[]>("/api/route/replays", signal);
+
+// --- The city ---
+
+export interface CityFlag {
+  svc: string;
+  gap: number;
+  advice: Advice;
+  eta1: number;
+  load1: Load | null;
+  load2: Load | null;
+}
+
+export interface CityFrame {
+  t: string;
+  flags: Record<string, CityFlag[]>;
+}
+
+export const getCity = (signal?: AbortSignal) => request<CityFrame & { stops: Stop[]; mode: "live" }>("/api/city", signal);
+
+export const getCityReplay = (signal?: AbortSignal) =>
+  request<{ stops: Stop[]; frames: CityFrame[]; mode: "replay" }>("/api/city/replay", signal);
+
+export const nearStops = (lat: number, lon: number, signal?: AbortSignal) =>
+  request<(Stop & { m: number })[]>(`/api/stops/near?lat=${lat}&lon=${lon}`, signal);

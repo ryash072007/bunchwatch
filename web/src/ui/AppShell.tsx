@@ -9,6 +9,8 @@ import { TourButton } from "@/ui/Tour";
 export const NAV = [
   { to: "/", label: "Home", testid: "nav-home" },
   { to: "/board", label: "Board", testid: "nav-board" },
+  { to: "/radar", label: "Radar", testid: "nav-radar" },
+  { to: "/city", label: "City", testid: "nav-city" },
 ];
 
 /** The name and the nav links, shared by every screen. */

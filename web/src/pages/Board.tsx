@@ -1,9 +1,11 @@
+import { Bell, BellOff, LocateFixed } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { config } from "@/config";
 import {
   getReplays,
+  nearStops,
   searchStops,
   type Advice,
   type Bus,
@@ -22,7 +24,9 @@ import {
   useArrivals,
   useNow,
 } from "@/lib/arrivals";
+import { useWatch } from "@/lib/watch";
 import { AppShell, StatusPill } from "@/ui/AppShell";
+import { Loading } from "@/ui/Loading";
 import { PairMap } from "@/ui/PairMap";
 import { TOUR_START } from "@/ui/Tour";
 
@@ -86,7 +90,62 @@ function StopSearch({ onPick }: { onPick: (code: string) => void }) {
   );
 }
 
-function ModeSwitch({ live, onChange }: { live: boolean; onChange: (live: boolean) => void }) {
+export /** Busy stops to try when the rider isn't in Singapore. */
+const TRY_STOPS: { code: string; name: string }[] = [
+  { code: "08041", name: "YMCA, Orchard Rd" },
+  { code: "04121", name: "SMU, Stamford Rd" },
+  { code: "08057", name: "Dhoby Ghaut Stn" },
+];
+
+function NearMe({ onPick }: { onPick: (code: string) => void }) {
+  const [state, setState] = useState<"idle" | "finding" | "far" | "denied" | "done">("idle");
+  const [hits, setHits] = useState<(Stop & { m: number })[]>([]);
+  const find = () => {
+    if (!("geolocation" in navigator)) return setState("denied");
+    setState("finding");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        nearStops(pos.coords.latitude, pos.coords.longitude)
+          .then((r) => {
+            if (!r.length || r[0].m > 3000) return setState("far");
+            setHits(r);
+            setState("done");
+          })
+          .catch(() => setState("denied"));
+      },
+      () => setState("denied"),
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 0 },
+    );
+  };
+  return (
+    <div className="flex flex-col gap-2" data-testid="near-me">
+      <button type="button" onClick={find} className="hp-btn hp-btn-ghost self-start" data-testid="near-me-button">
+        <LocateFixed size={16} /> {state === "finding" ? "Finding stops near you…" : "Stops near me"}
+      </button>
+      {(state === "far" || state === "denied") && (
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted" data-testid="near-me-far">
+          {state === "far" ? "Bunchwatch covers Singapore. Try a busy stop:" : "Location is off. Try a busy stop:"}
+          {TRY_STOPS.map((t) => (
+            <button key={t.code} type="button" className="hp-chip" onClick={() => onPick(t.code)}>
+              {t.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {state === "done" && (
+        <div className="flex flex-wrap gap-2" data-testid="near-me-results">
+          {hits.map((h) => (
+            <button key={h.code} type="button" className="hp-chip" onClick={() => onPick(h.code)}>
+              {h.name} <span className="font-normal text-muted">{h.m < 1000 ? `${h.m} m` : `${(h.m / 1000).toFixed(1)} km`}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ModeSwitch({ live, onChange }: { live: boolean; onChange: (live: boolean) => void }) {
   const opt = (isLive: boolean, label: string) => (
     <button
       type="button"
@@ -164,7 +223,7 @@ function BusRow({
 }
 
 /** "Saturday 7:53 pm", Singapore time: the moment a replay plays back. */
-function momentAt(iso: string) {
+export function momentAt(iso: string) {
   const d = new Date(iso);
   const day = new Intl.DateTimeFormat("en-SG", { timeZone: "Asia/Singapore", weekday: "long" }).format(d);
   const time = new Intl.DateTimeFormat("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }).format(d);
@@ -183,11 +242,15 @@ function ServiceCard({
   now,
   onOpen,
   walk = 0,
+  watching = false,
+  onWatch,
 }: {
   s: Service;
   fetchedAt: number;
   now: number;
   onOpen: () => void;
+  watching?: boolean;
+  onWatch?: () => void;
   /** How many seconds the rider is from the stop. */
   walk?: number;
 }) {
@@ -207,8 +270,28 @@ function ServiceCard({
     >
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-[34px] leading-none font-bold tracking-[.02em]">{s.svc}</h2>
-        {s.operator && <span className="font-mono text-[11px] text-muted">{s.operator}</span>}
+        <span className="flex items-center gap-2">
+          {s.operator && <span className="font-mono text-[11px] text-muted">{s.operator}</span>}
+          {onWatch && (
+            <button
+              type="button"
+              onClick={onWatch}
+              aria-pressed={watching}
+              aria-label={watching ? `Stop watching the ${s.svc}` : `Watch the ${s.svc}`}
+              title={watching ? "Stop watching" : "Watch this bus: get told when to leave"}
+              data-testid={`watch-${s.svc}`}
+              className={`rounded-btn p-1.5 transition-colors ${watching ? "bg-[var(--accent)] text-on-primary" : "text-muted hover:text-ink"}`}
+            >
+              {watching ? <Bell size={16} /> : <BellOff size={16} />}
+            </button>
+          )}
+        </span>
       </div>
+      {watching && (
+        <p className="text-xs font-semibold text-accent" data-testid={`watching-${s.svc}`}>
+          Watching: you'll be told when to leave
+        </p>
+      )}
       {b && (
         <button
           type="button"
@@ -262,6 +345,7 @@ export function Board() {
     return () => ctl.abort();
   }, []);
   const now = useNow(1000);
+  const watcher = useWatch(feed.data, feed.fetchedAt, walk * 60);
 
   // The Board link in the nav has no stop in it: reopen the last one picked this session.
   useEffect(() => {
@@ -314,7 +398,10 @@ export function Board() {
             </p>
           )}
         </div>
-        <StopSearch onPick={pick} />
+        <div className="flex w-full max-w-[420px] flex-col gap-2">
+          <StopSearch onPick={pick} />
+          <NearMe onPick={pick} />
+        </div>
       </div>
 
       {stop && (
@@ -399,7 +486,7 @@ export function Board() {
         </p>
       )}
       {stop && !data && !feed.noReplay && !feed.error && (
-        <p className="text-muted" data-testid="board-loading">Loading the board</p>
+        <Loading what="board" error={feed.error} />
       )}
 
       {data && (
@@ -412,6 +499,12 @@ export function Board() {
               fetchedAt={feed.fetchedAt}
               now={now}
               onOpen={() => setOpen(s.svc)}
+              watching={watcher.watch?.stop === data.stop.code && watcher.watch?.svc === s.svc}
+              onWatch={() =>
+                watcher.watch?.stop === data.stop.code && watcher.watch?.svc === s.svc
+                  ? watcher.stop()
+                  : watcher.start({ stop: data.stop.code, svc: s.svc })
+              }
             />
           ))}
           {data.services.length === 0 && <p className="text-muted">No services are running at this stop right now.</p>}

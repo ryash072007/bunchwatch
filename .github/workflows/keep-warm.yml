@@ -1,0 +1,13 @@
+# Keeps the free API host awake so the first visit of the hour loads quickly.
+# Turn off after judging (results 21 Dec 2026).
+name: keep-warm
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS --max-time 90 https://hackpilot-bunchwatch.onrender.com/api/health

@@ -5,7 +5,7 @@ Tagline: Let the full one go.
 End: Let the full one go.
 Event: devpost
 
-About 90 seconds, 6 shots. The storyboard is the spec: anything that isn't in a shot
+About two minutes, 9 shots. The storyboard is the spec: anything that isn't in a shot
 doesn't get built. `demo/demo.spec.ts` has one test per shot with the same title.
 Voiceover markup: `[emotion]`, `*stress*`, `[pause]`.
 
@@ -37,12 +37,27 @@ or tested: that story lives in this shot, the README and the write-up.
 - Shows: a small map with both buses closing on the stop, the gap between them counting down, and a line showing how that gap closed since the warning came up
 - Says: Tap it and you can watch the pair close in on your stop, so you can see the warning is real.
 
-## Shot 5: What we changed
+## Shot 5: Watch my bus
+- Does: closes the map and taps the bell on the 65
+- Shows: the card says "Watching", and a toast comes up: "Two 65s, 40 s apart. Wait for the second, it has seats."
+- Says: Tap the bell and it watches that bus for you. It tells you when to leave, and warns you as soon as two are about to come together.
+
+## Shot 6: Every bus on the route
+- Does: opens the route radar on the 190, held on its busiest recorded moment, taps a bunched pair, then lets it play
+- Shows: the whole route as a line and on a map of Singapore, every bus as a dot coloured by how full it is, amber stretches where buses run together, the map flying to the pair, and the stats: buses on the road, pairs bunched, the usual gap and the longest gap
+- Says: Bunching starts long before your stop, so the radar shows every bus on a whole route. The amber pairs are buses running together, and the long gap behind them is the wait everyone further down the road gets.
+
+## Shot 7: Bunched right now
+- Does: opens the city view
+- Shows: ten busy stops from Orchard to Bras Basah on a map, the ones with a bunch coming pulsing amber, a timeline of Sunday evening's half hour, and the list of which buses are bunched where
+- Says: And this is the city centre on Sunday evening, ten busy stops at once, with every bunch on its way.
+
+## Shot 8: What we changed
 - Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
 - Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
 - Says: [steady] On Saturday I checked every warning against the buses that really came. Most wrong ones were pairs the feed put just under two minutes apart. So now it only warns inside ninety seconds, and keeps warning while the first bus is at the stop. On Sunday's buses, that cut wrong warnings from 141 to 88. It still caught seven bunches in ten.
 
-## Shot 6: Close
+## Shot 9: Close
 - Does: back on the stop board, flips Replay to Live
 - Shows: the live board for YMCA, then the name and the tagline
 - Says: [warm] Bunchwatch. Let the full one go.
