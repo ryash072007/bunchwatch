@@ -57,7 +57,7 @@ export function SourceBar({
         {opt(true, "Live now", <Radio size={15} />)}
       </div>
       {shown === "replay" && (
-        <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 text-sm" data-testid={`${prefix}replay-badge`}>
+        <p className="flex min-w-0 basis-full flex-wrap items-center gap-x-2 text-sm sm:basis-0 sm:flex-1" data-testid={`${prefix}replay-badge`}>
           {controls}
           <span>
             Playing a recording from <b data-testid={`${prefix}replay-when`}>{when}</b>

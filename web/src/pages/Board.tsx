@@ -362,7 +362,7 @@ function BestMove({
       data-testid="best-move"
     >
       <Lightbulb size={22} style={{ color: tone }} aria-hidden />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 basis-[calc(100%-3rem)] sm:basis-0 sm:flex-1">
         <p className="text-xs font-bold tracking-[.14em] uppercase" style={{ color: tone }}>
           Your best move
         </p>

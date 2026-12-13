@@ -17,11 +17,11 @@ export const NAV = [
 /** The name and the nav links, shared by every screen. */
 export function Header({ className = "" }: { className?: string }) {
   return (
-    <header className={`relative z-10 flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-8 ${className}`}>
+    <header className={`relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:flex-nowrap sm:gap-6 sm:px-8 ${className}`}>
       <NavLink to="/" data-testid="brand" className="font-display text-2xl font-bold tracking-[.06em]">
         {config.name}
       </NavLink>
-      <nav className="flex gap-4 text-sm font-semibold sm:gap-5" aria-label="Main">
+      <nav className="flex min-w-0 gap-4 overflow-x-auto text-sm font-semibold whitespace-nowrap sm:gap-5" aria-label="Main">
         {NAV.slice(1).map((l) => (
           <NavLink
             key={l.to}
