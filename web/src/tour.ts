@@ -19,7 +19,7 @@ export type Side = "below" | "above" | "right" | "left";
 
 /**
  * Starts on the replay of Saturday 12 Dec, 7:53 pm at YMCA (service 65), then the pair
- * map, another busy moment (SMU, service 16) and Live. Only using the app: no notes on
+ * map, another busy moment (SMU, service 16), the walk time and Live. Only using the app: no notes on
  * how it was built or tested (playbook/WRITING.md, "The product talks to its user").
  */
 export const TOUR_STEPS: TourStep[] = [
@@ -42,6 +42,12 @@ export const TOUR_STEPS: TourStep[] = [
     target: '[data-testid="replay-chip-2-smu-16"]',
     title: "Another busy moment",
     body: "Saturday 4:53 pm at SMU on Stamford Road, where two 16s came together. Tap it to see that stop.",
+  },
+  {
+    path: "/board",
+    target: '[data-testid="walk-5"]',
+    title: "How far away are you?",
+    body: "Say you're a 5 minute walk from the stop: tap 5 min. Buses you can't reach fade out, and the advice moves to the ones you can.",
   },
   {
     path: "/board",

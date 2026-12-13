@@ -24,7 +24,7 @@ or tested: that story lives in this shot, the README and the write-up.
 
 ## Shot 2: Stop board
 - Does: picks YMCA on Orchard Road from the stop search
-- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed) and whether it is a single or double decker, a "Let this one go" line on any card where a later bus has more room, a replay label ("Saturday 7:53 pm at YMCA, Switch to live"), and chips for two more busy moments at other stops
+- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed) and whether it is a single or double decker, a "Let this one go" line on any card where a later bus has more room, a walk-time picker that fades out buses you can't reach, a replay label ("Saturday 7:53 pm at YMCA, Switch to live"), and chips for two more busy moments at other stops
 - Says: So I built Bunchwatch. Pick your stop and it shows the next three buses on every service, and how full each one is, from the Land Transport Authority's live arrival feed.
 
 ## Shot 3: Bunch warning
