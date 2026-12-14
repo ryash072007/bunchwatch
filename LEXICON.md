@@ -13,3 +13,5 @@ that came out wrong. Add a row whenever a word is misread.
 |---|---|---|
 | Bunchwatch | Bunchwatch | bunch watch |
 | YMCA | Y M C A | |
+| centre | centre | center |
+| one-ninety | one-ninety | 190, one ninety |

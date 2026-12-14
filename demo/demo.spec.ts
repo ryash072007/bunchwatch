@@ -155,12 +155,12 @@ test.describe("Demo", () => {
     await page.getByTestId("trip-try-09022").click();
     await expect(page.getByTestId("trip-pick-line")).toContainText(/Take the \w+/, { timeout: 15_000 });
     await expect(page.locator('[data-testid^="trip-option-"]').first()).toBeVisible();
-    await page.goBack();
-    await page.goBack();
-    await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
   });
 
   shot(6, "Watch my bus", async () => {
+    await page.goBack();
+    await page.goBack();
+    await expect(page.getByTestId("board")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("watch-65").click();
     await expect(page.getByTestId("watching-65")).toBeVisible();
     // On the replay the 65s are bunched, so the warning comes straight away.
@@ -174,7 +174,6 @@ test.describe("Demo", () => {
     await expect(page.getByTestId("route-bus").first()).toBeVisible();
     await expect(page.getByTestId("route-bunch").first()).toBeVisible();
     await page.getByTestId("radar-pair-focus").first().click(); // the map flies to the pair
-    await page.getByTestId("radar-play").click(); // then it plays on: the buses move along the line
   });
 
   shot(8, "Bunched right now", async () => {

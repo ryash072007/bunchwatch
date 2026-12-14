@@ -50,7 +50,7 @@ or tested: that story lives in this shot, the README and the write-up.
 ## Shot 7: Every bus on the route
 - Does: opens the route radar on the 190, held on its busiest recorded moment, taps a bunched pair, then lets it play
 - Shows: the whole route as a line and on a map of Singapore, every bus as a dot coloured by how full it is, amber stretches where buses run together, the map flying to the pair, and the stats: buses on the road, pairs bunched, the usual gap and the longest gap
-- Says: Bunching starts long before your stop, so the radar shows every bus on a whole route. The amber pairs are buses running together, and the long gap behind them is the wait everyone further down the road gets.
+- Says: Bunching starts long before your stop, so the radar shows every bus on a whole route. The amber pairs are buses running together, and the long gap behind them is how long everyone further down the road stands waiting.
 
 ## Shot 8: Bunched right now
 - Does: opens the city view
@@ -60,12 +60,12 @@ or tested: that story lives in this shot, the README and the write-up.
 ## Shot 9: When and where
 - Does: opens Patterns
 - Shows: a heatmap of bunches an hour at ten stops from 10 am to 11 pm, the worst hour (8 pm) and stop (Somerset), and the services that bunch most, with the 190 far ahead
-- Says: Over sixteen hours of the live feed, buses bunched 491 times at these ten stops. Eight pm on Orchard Road is the worst, and four in ten of them were the 190.
+- Says: Over sixteen hours of the live feed, buses bunched four hundred ninety-one times at these ten stops. Eight pm on Orchard Road is the worst, and four in ten of them were the one-ninety.
 
 ## Shot 10: What we changed
 - Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
 - Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
-- Says: [steady] On Saturday I checked every warning against the buses that really came. Most wrong ones were pairs the feed put just under two minutes apart. So now it only warns inside ninety seconds, and keeps warning while the first bus is at the stop. On Sunday's buses, that cut wrong warnings from 141 to 88. It still caught seven bunches in ten.
+- Says: [confident] On Saturday I checked every warning against the buses that really came. Most wrong ones were pairs the feed put just under two minutes apart. So now it only warns inside ninety seconds, and keeps warning while the first bus is at the stop. On Sunday's buses, that cut wrong warnings from one hundred forty-one to eighty-eight. It still caught seven bunches in ten.
 
 ## Shot 11: Close
 - Does: back on the stop board, flips Replay to Live
