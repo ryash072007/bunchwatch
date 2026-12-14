@@ -6,6 +6,7 @@
 - warn: WRITEUP.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'
 - warn: WRITEUP.md: group of three: keep it only if there are exactly three: 'with Vite, Tailwind and Leaflet'
 - warn: WRITEUP.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'
+- warn: WRITEUP.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'
 - warn: README.md: group of three: keep it only if there are exactly three: 'the wait, the ride and a cost'
 - warn: README.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'
 - warn: README.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'

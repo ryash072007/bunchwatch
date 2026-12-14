@@ -38,6 +38,16 @@ I tried six versions of the warning on that Saturday data and kept the one that 
 
 Then I ran it live for nine hours on Sunday at the same ten stops. It caught 122 of the 175 bunches (70%). Sunday was harder to call than Saturday, so I scored the two-minute warning on the same Sunday buses too: the ninety-second one cut false alarms from 141 to 88 and caught just as many bunches.
 
+## How I tested it
+
+I logged the live feed for almost seven hours on a Saturday evening at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah. A bus counted as arrived when it dropped off the front of its service's list, and two arrivals of the same service within two minutes counted as a real bunch. There were 316, and the 190 alone made 153 of them.
+
+My first warning, for any pair due within two minutes, was right 60% of the time and caught 65% of the bunches. Most false alarms were pairs the feed put 95 to 119 seconds apart that actually came two to three minutes apart, and many misses had the first bus still listed just after it was due.
+
+I tried six versions of the warning on that Saturday data and kept the one that fixed both: it warns only when the pair is due within ninety seconds, and keeps warning while the first bus is still at the stop.
+
+Then I ran it live for nine hours on Sunday at the same ten stops. It caught 122 of the 175 bunches (70%). Sunday was harder to call than Saturday, so I scored the two-minute warning on the same Sunday buses too: the ninety-second one cut false alarms from 141 to 88 and caught just as many bunches.
+
 ## Challenges we ran into
 
 My first warning was wrong too often: it went off 338 times on a Saturday and only 204 were real. Logging every warning showed why: pairs the feed puts 95 to 119 seconds apart usually come two to three minutes apart. I tried six versions on the same data and kept the one that warns only inside ninety seconds.
@@ -61,6 +71,10 @@ A pair the feed calls just under two minutes apart often isn't, so a warning has
 Try it on weekday rush hours across more stops, and tune the warning per service, since the 190 alone made four in ten of the bunches I logged.
 
 Let Watch keep running with the app closed, so the leave-now alert arrives as a phone notification.
+
+## Who did what
+
+- Yash Raj: built all of it, solo
 
 ## Built with
 
