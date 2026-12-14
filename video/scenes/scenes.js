@@ -274,11 +274,14 @@
   appShot(4, { url: "bunchwatch · YMCA", frame: still,
     view: (c) => [[0, [370, 520, 920]], [c.line.start + 1.0, [360, 500, 760]], [c.dur, [365, 510, 700]]] });
   appShot(6, { url: "bunchwatch · YMCA to Orchard Stn", frame: (c) => [[0, [2000, 150, 1300, 820]], [0.6, FRAME]],
-    view: (c) => [[0, [310, 40, 1300]], [c.line.start + 2.5, [360, 80, 1150]], [c.dur, [380, 200, 1100]]] });
+    // the trip page: from/to, then "Take the 14...", then every bus that goes there
+    view: (c) => [[0, [360, 60, 1200]], [c.line.start + 1.6, [360, 60, 1200]], [c.line.start + 3.0, [360, 360, 1200]], [c.dur, [360, 420, 1100]]] });
   appShot(8, { url: "bunchwatch · route 190", frame: still,
-    view: (c) => [[0, [200, 60, 1500]], [c.line.start + 1.5, [240, 80, 1400]], [c.dur, [300, 120, 1250]]] });
+    // the radar: stats and the route line, then in on the amber pairs
+    view: (c) => [[0, [360, 380, 1200]], [c.line.start + 1.5, [360, 380, 1200]], [c.dur, [370, 540, 900]]] });
   appShot(9, { url: "bunchwatch · city", frame: still,
-    view: (c) => [[0, [200, 60, 1500]], [c.dur, [260, 100, 1350]]] });
+    // the city: counts and the half hour, then the map and what to do at each stop
+    view: (c) => [[0, [360, 300, 1200]], [c.line.start + 1.2, [360, 300, 1200]], [c.dur, [360, 520, 950]]] });
 
   // --- 5: Let it go ----------------------------------------------------------
   Stage.shot(5, (ctx) => {
@@ -434,7 +437,10 @@
     const tEight = ctx.word("eight");
     const tOrchard = ctx.word("orchard");
     const tFour = ctx.word("four");
+    const push = el("div", { class: "st-layer" }, L);
+    [...L.children].filter((c) => c !== push).slice(1).forEach((c) => push.appendChild(c));
     return (t) => {
+      push.style.transform = `scale(${tw(t, 0, ctx.dur, 1, 1.05, ease.lin)})`;
       cells.forEach(({ c, v, j }) => {
         const at = tFill + (j / hours.length) * (tStops - tFill);
         c.setAttribute("opacity", prog(t, at, at + 0.3) * (0.08 + 0.92 * (v / max)));
@@ -471,7 +477,7 @@
     const tNinety = ctx.word("ninety");
     const tCut = ctx.word("cut");
     const tCatch = ctx.word("catches");
-    const def = ctx.def("False alarm", "A warning for two buses that didn't arrive together.", ctx.word("false") - 0.2, { x: 1180, y: 120, hold: 3.6 });
+    const def = ctx.def("False alarm", "A warning for two buses that didn't arrive together.", ctx.word("false") - 0.2, { x: 660, y: 44, hold: 3.6 });
     const parts = groups.map((g, gi) => {
       const head = el("div", { class: "bw-cap", style: { color: "var(--text)", fontSize: "34px", fontFamily: "var(--font-display)", fontWeight: 700, letterSpacing: ".03em" } }, L, g.title);
       place(head, g.x, base - H0 - 190);
@@ -484,7 +490,11 @@
       const note = el("div", { class: "bw-pill " + (gi ? "seats" : "amber") }, L, g.note);
       return { g, bars, note, at: gi ? tCatch : tCut };
     });
+    const push = el("div", { class: "st-layer" }, L);
+    [...L.children].filter((c) => c !== push).slice(1).forEach((c) => push.appendChild(c));
     return (t) => {
+      // a slow push in, so the picture never sits still between the beats
+      push.style.transform = `scale(${tw(t, 0, ctx.dur, 1, 1.06, ease.lin)}) translateY(${tw(t, 0, ctx.dur, 0, -14, ease.lin)}px)`;
       def(t);
       parts.forEach(({ g, bars, note, at }, gi) => {
         bars.forEach(({ bar, val, lab, x }, k) => {
