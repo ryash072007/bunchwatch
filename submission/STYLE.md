@@ -9,6 +9,7 @@
 - warn: README.md: group of three: keep it only if there are exactly three: 'the wait, the ride and a cost'
 - warn: README.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'
 - warn: README.md: group of three: keep it only if there are exactly three: 'Orchard Road, Dhoby Ghaut and Bras Basah'
+- warn: deck: group of three: keep it only if there are exactly three: 'Board, trip and map'
 
 ## For a reader (Opus, then Raj)
 

@@ -12,7 +12,11 @@ TODO: the moment that made us build it: a place, a person, a number
 
 ## What it does
 
-Bunchwatch warns you when two of the same bus are about to reach your Singapore stop together, and tells you whether to squeeze onto the first one or let the full one go. At a busy stop in Singapore, two of the same bus often turn up together, the first one packed and the one right behind it half empty. So I built Bunchwatch. Pick your stop and it shows the next three buses on every service, and how full each one is, from the Land Transport Authority's live arrival feed. When two buses on the same service are about to arrive together, it warns you, and tells you whether to squeeze onto the first one or wait a few seconds for the emptier one. Tap it and you can watch the pair close in on your stop, so you can see the warning is real. Or just say where you're going. It checks every bus between the two stops and picks yours, and it won't put you on the packed one when an emptier one is right behind. Tap the bell and it watches that bus for you. It tells you when to leave, and warns you as soon as two are about to come together. Bunching starts long before your stop, so the radar shows every bus on a whole route. The amber pairs are buses running together, and the long gap behind them is how long everyone further down the road stands waiting. And this is the city centre on Sunday evening, ten busy stops at once, with every bunch on its way. Over sixteen hours of the live feed, buses bunched four hundred ninety-one times at these ten stops. Eight pm on Orchard Road is the worst, and four in ten of them were the one-ninety. On Saturday I checked every warning against the buses that really came. Most wrong ones were pairs the feed put just under two minutes apart. So now it only warns inside ninety seconds, and keeps warning while the first bus is at the stop. On Sunday's buses, that cut wrong warnings from one hundred forty-one to eighty-eight. It still caught seven bunches in ten. Bunchwatch. Let the full one go.
+Pick your stop and Bunchwatch shows the next three buses on every service and how full each one is, from the Land Transport Authority's live arrival feed. When two of the same service are due within ninety seconds of each other, it warns you and says whether to squeeze onto the first bus or wait for the emptier one behind it, and you can open a map to watch the pair close in on your stop.
+
+Get me there takes two stops, checks every service that runs between them and picks one, skipping the packed front bus of a bunched pair. Tap the bell on any bus and Watch tells you when to leave and warns you if a bunch forms. The route radar puts every bus on a whole route on one line, with the bunched pairs in amber and the long gap behind them. The city view shows ten busy stops at once, and Patterns shows when and where buses bunched over sixteen hours of the feed: 491 times, worst at 8 pm around Orchard Road, and four in ten of them on the 190.
+
+You can save stops, share a stop or trip as a link, have the best move read aloud, and install it on your phone's home screen.
 
 ## How we built it
 
@@ -22,7 +26,7 @@ The route radar asks for arrivals at a stop about every 2.2 km along a route, sn
 
 So the demo works at any hour in any time zone, each screen can play back a real recorded stretch of the feed, labelled with when it was recorded, and one switch puts it back on the live feed.
 
-I wrote it in Python and TypeScript. The back end is FastAPI, and the front end is React with Vite, Tailwind and Leaflet. There are 49 commits and 1 test files, including a Playwright script that clicks through every shot of the demo, records the video and runs an axe accessibility check on every page.
+I wrote it in Python and TypeScript. The back end is FastAPI, and the front end is React with Vite, Tailwind and Leaflet. A Playwright script clicks through every shot of the demo, records the video and runs an axe accessibility check on every page, and nothing ships to production unless it passes.
 
 It started from my own Vite and FastAPI starter template. Bus data comes from LTA DataMall and the map tiles from OneMap.
 
