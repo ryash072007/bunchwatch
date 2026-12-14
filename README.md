@@ -46,7 +46,7 @@ cd web && npm install && npm run dev
 cd demo && npm install && npm run install-browser && npm run demo
 ```
 
-Set `ANTHROPIC_API_KEY` for live answers; without it the app uses its built-in answers.
+Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, the recorded replays still work.
 
 ## What's next
 
@@ -56,3 +56,7 @@ Set `ANTHROPIC_API_KEY` for live answers; without it the app uses its built-in a
 ## Team
 
 - Yash Raj: built all of it, solo
+
+## Credits
+
+- Music generated with MusicGen (Meta).

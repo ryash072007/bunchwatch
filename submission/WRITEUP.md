@@ -77,3 +77,5 @@ Let Watch keep running with the app closed, so the leave-now alert arrives as a 
 - axe-core
 - Vercel
 - Render
+
+Music generated with MusicGen (Meta).

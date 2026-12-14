@@ -50,5 +50,6 @@
     "Best bus and route radar | FastAPI, OneMap",
     "Board, trip and map | React, Leaflet"
   ],
-  "proof": "On Sunday's buses the new rule cut wrong warnings from 141 to 88 and still caught 7 bunches in 10."
+  "proof": "On Sunday's buses the new rule cut wrong warnings from 141 to 88 and still caught 7 bunches in 10.",
+  "run_note": "Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, the recorded replays still work."
 }
