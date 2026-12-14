@@ -1,0 +1,20 @@
+/* Bunchwatch's scene world: Orchard Road at night, buses, a crowd at a stop. */
+.bw-road { position: absolute; left: 0; right: 0; top: 842px; bottom: 0;
+  background: linear-gradient(180deg, #151829 0%, #0c0e1a 100%); border-top: 3px solid #2a2d48; }
+.bw-kerb { position: absolute; left: 0; right: 0; top: 806px; height: 36px; background: #1d2036; border-top: 2px solid #34375a; }
+.bw-dash { position: absolute; top: 960px; height: 6px; width: 90px; border-radius: 3px; background: rgba(255, 220, 170, .22); }
+.bw-shelter { position: absolute; }
+.bw-pill { position: absolute; padding: 8px 18px; border-radius: 999px; font-family: var(--font-ui); font-weight: 700;
+  font-size: 24px; white-space: nowrap; border: 1px solid rgba(255,255,255,.18); }
+.bw-pill.packed { background: color-mix(in oklab, var(--critical) 85%, black); color: #ffe9e6; }
+.bw-pill.seats { background: color-mix(in oklab, var(--safe) 85%, black); color: #e4fff6; }
+.bw-pill.amber { background: color-mix(in oklab, var(--elevated) 90%, black); color: #fff3e0; }
+.bw-brand { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--font-display); font-weight: 700;
+  font-size: 150px; letter-spacing: .04em; color: var(--hero-text); text-shadow: var(--hero-shadow); }
+.bw-brand-sub { position: absolute; left: 0; right: 0; text-align: center; }
+.bw-stoplabel { position: absolute; font-family: var(--font-mono); font-size: 20px; color: var(--text-muted); white-space: nowrap;
+  transform: translateX(-50%); }
+.bw-big { position: absolute; font-family: var(--font-display); font-weight: 700; color: var(--hero-text); line-height: .9; }
+.bw-cap { position: absolute; font-family: var(--font-ui); font-weight: 600; font-size: 26px; color: var(--text-muted); }
+.bw-timer { position: absolute; font-family: var(--font-mono); font-weight: 600; font-size: 44px; color: var(--glow);
+  padding: 10px 22px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--card-border); }

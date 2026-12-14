@@ -7,70 +7,83 @@ Event: devpost
 Voice: orbitguard-warm
 Mood: light, warm, urban morning, gentle pulse
 Music: media/music.flac
+Chapters: The problem, Bunchwatch, The whole route, Does it work
 
-About two and a half minutes, 11 shots. The storyboard is the spec: anything that isn't in a shot
-doesn't get built. `demo/demo.spec.ts` has one test per shot with the same title.
-Voiceover markup: `[emotion]`, `*stress*`, `[pause]`.
-
-The recorded demo plays back a real stretch of LTA's live feed captured during the
-field test (labelled "Replay" on screen), so it never depends on live buses. The
-Live switch runs the same screen on the live feed.
-
-Shot 5 comes from the field test in `fieldtest/`. Every number in it is measured; until
-the runs are checked it stays `TODO`. The app itself never talks about how it was built
-or tested: that story lives in this shot, the README and the write-up.
+12 shots, about 90 seconds. Scenes live in `video/scenes/`; `app` shots come from
+`demo/demo.spec.ts`, one `shot(n, "Title", ...)` per app shot with the same title.
+Every number is measured: the patterns from `api/app/data/patterns.json`, the warning
+from `fieldtest/README.md`.
 
 ## Shot 1: Hook
-- Does: opens the landing page
-- Shows: the name, the line "Two buses, one stop, forty seconds apart", two buses nose to tail, a line on what's bunching in town right now, three pictures of how bunching happens, and the three ways in: your stop, your route, the city
+- Kind: scene
+- Chapter: The problem
+- Moves: a bus stop on Orchard Road at night, a crowd waiting under the shelter; a packed bus pulls in and people squeeze on; a second bus, nearly empty, pulls in right behind it
 - Says: [fast] [calm] Ever waited ages for a bus in Singapore, and then two of them show up at once? The first one's packed, and the one right behind it is half empty.
 
-## Shot 2: Stop board
+## Shot 2: Why it happens
+- Kind: scene
+- Moves: the camera pulls back to a route line with five stops; the front bus stops at every crowded stop and slows, the bus behind finds nobody left and catches up; the gap behind them stretches; a definition card: "Bus bunching: two buses on one route arriving together"
+- Says: [fast] That's bus bunching. The first bus picks up everyone and slows down, and the one behind catches up. So I built Bunchwatch.
+
+## Shot 3: Stop board
+- Kind: app
+- Chapter: Bunchwatch
 - Does: picks YMCA on Orchard Road from the stop search
-- Shows: every service at that stop, each with its next three buses, minutes away and a crowd level (seats, standing, packed) and whether it is a single or double decker, a "Let this one go" line on any card where a later bus has more room, a walk-time picker that fades out buses you can't reach, a replay label ("Saturday 7:53 pm at YMCA, Switch to live"), and chips for two more busy moments at other stops
-- Says: [fast] That's called bus bunching, so I built Bunchwatch. Pick your stop, and you'll see the next three buses on every service, and how full each one is before it gets to you.
+- Shows: every service at YMCA with its next three buses, minutes away and a crowd level, and a "Let this one go" line where a later bus has more room
+- Moves: the app panel rises out of the bus stop; a label "Saturday, 7:53 pm, Orchard Road"; the panel zooms from the search box to the service cards and their crowd icons
+- Says: [brisk] Pick your stop, and you'll see the next three buses on every service, and how full each one is before it gets to you.
 
-## Shot 3: Bunch warning
-- Does: nothing; the board updates as the replay runs
+## Shot 4: Bunch warning
+- Kind: app
+- Does: nothing; the board updates
 - Shows: one service card turns amber: "Two buses, 40 s apart. Wait for the second: it has seats."
-- Says: [brisk] When two of the same bus are about to arrive together, you get a warning. So do you squeeze onto the first one, or wait a few seconds for the emptier one behind it? It tells you which.
+- Moves: the panel zooms in on the card as it turns amber
+- Says: [brisk] And if two of the same bus are about to arrive together, the card turns amber and tells you which one has seats.
 
-## Shot 4: Two on the map
-- Does: taps the amber card
-- Shows: a small map with both buses closing on the stop, the gap between them counting down, and a line showing how that gap closed since the warning came up
-- Says: [brisk] Tap the warning, and you can watch the two buses close in on your stop, one right behind the other.
+## Shot 5: Let it go
+- Kind: scene
+- Moves: the two buses from the card pull into the stop, each with a seat bar (packed, seats); one rider steps back, the packed bus leaves, a "40 s" timer runs, the second bus arrives and the rider sits down
+- Says: So you can let the packed one go, wait forty seconds, and get a seat on the one behind it.
 
-## Shot 5: Get me there
+## Shot 6: Get me there
+- Kind: app
 - Does: from the YMCA board, taps "Going somewhere from here?" and picks Orchard Stn
-- Shows: "Take the 14 in 3 minutes. It has seats. About 7 minutes on board", every bus that runs there with its crowd level and when it gets you there, and a pair marked "two arriving together"
-- Says: [brisk] Or just tell it where you're going. It checks every bus between the two stops and picks yours, and it won't put you on the packed one when there's an emptier one right behind.
+- Shows: "Take the 14 in 3 minutes. It has seats. About 7 minutes on board", and every bus that runs there with its crowd level
+- Moves: the panel slides in from the route line and zooms to the "Take the" line, then to the list of buses
+- Says: [brisk] Or just tell it where you're going, and it checks every bus between the two stops. It won't put you on the packed one when there's an emptier one right behind it.
 
-## Shot 6: Watch my bus
-- Does: closes the map and taps the bell on the 65
-- Shows: the card says "Watching", and a toast comes up: "Two 65s, 40 s apart. Wait for the second, it has seats."
-- Says: [brisk] Tap the bell, and it keeps an eye on that bus for you. It tells you when to leave, and it lets you know the moment a bunch starts to form.
+## Shot 7: Upstream
+- Kind: scene
+- Chapter: The whole route
+- Moves: the camera pulls back from the stop along a whole route; a dozen buses flow along it; pairs drift together and turn amber; behind each pair a long gap opens and the crowds at those stops grow
+- Says: But bunching starts long before your stop. Along a whole route the buses drift into pairs, and behind every pair there's a long gap, full of people still waiting.
 
-## Shot 7: Every bus on the route
-- Does: opens the route radar on the 190, held on its busiest recorded moment, taps a bunched pair, then lets it play
-- Shows: the whole route as a line and on a map of Singapore, every bus as a dot coloured by how full it is, amber stretches where buses run together, the map flying to the pair, and the stats: buses on the road, pairs bunched, the usual gap and the longest gap
-- Says: But bunching starts long before your stop, so the radar shows every bus on a whole route, and the amber pairs are the ones running together. See that long gap behind them? That's everyone further down the road, still waiting.
+## Shot 8: Every bus on the route
+- Kind: app
+- Does: opens the route radar on the 190 and taps a bunched pair
+- Shows: the whole route as a line and on a map, every bus as a dot coloured by how full it is, amber stretches where buses run together, and the map flying to the pair
+- Moves: the panel lands on the scene's route line and zooms to an amber stretch
+- Says: The radar shows every bus on a route as it runs, and the amber pairs are the ones running together.
 
-## Shot 8: Bunched right now
+## Shot 9: Bunched right now
+- Kind: app
 - Does: opens the city view
-- Shows: ten busy stops from Orchard to Bras Basah on a map, the ones with a bunch coming pulsing amber, a timeline of Sunday evening's half hour, and the list of which buses are bunched where
-- Says: This is the city centre on a Sunday evening, ten busy stops at once, and every bunch on its way.
+- Shows: ten busy stops from Orchard to Bras Basah on a map, the ones with a bunch coming pulsing amber
+- Moves: the panel zooms to the map as the amber stops pulse
+- Says: And the city view shows you ten of the busiest stops in town at once, with every bunch on its way.
 
-## Shot 9: When and where
-- Does: opens Patterns
-- Shows: a heatmap of bunches an hour at ten stops from 10 am to 11 pm, the worst hour (8 pm) and stop (Somerset), and the services that bunch most, with the 190 far ahead
-- Says: Over sixteen hours of the feed, buses bunched almost five hundred times at these ten stops. The worst time was eight in the evening around Orchard Road, and four out of every ten were the one-ninety.
+## Shot 10: When and where
+- Kind: scene
+- Chapter: Does it work
+- Moves: a grid of ten stops by hour fills in cell by cell while a counter climbs to 491; the 8 pm column lights up and a pin drops on Somerset on Orchard Road; a bar for the 190 grows to 40% of every bunch
+- Says: Over sixteen hours, buses bunched almost five hundred times at ten stops. The worst was eight in the evening around Orchard Road, and four out of every ten were the one-ninety.
 
-## Shot 10: What we changed
-- Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
-- Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
-- Says: [slow] [serious] Here's the catch. My first rule went off too often, so now it only warns inside ninety seconds. That's over a third fewer false alarms, and it still catches seven bunches in ten. I'm still working on the rest.
+## Shot 11: Fewer false alarms
+- Kind: scene
+- Moves: a definition card: "False alarm: a warning for two buses that didn't arrive together"; two bars for "warns inside 2 minutes" and "warns inside 90 seconds": false alarms drop from 141 to 88, "over a third fewer"; bunches caught stays at 7 in 10 (123 and 122)
+- Says: [slow] [serious] My first warning went off too often, so now it only warns inside ninety seconds. That cut false alarms by over a third, and it still catches seven bunches in ten.
 
-## Shot 11: Close
-- Does: back on the stop board, flips Replay to Live
-- Shows: the live board for YMCA, then the name and the tagline
+## Shot 12: Close
+- Kind: scene
+- Moves: back at the opening stop: the packed bus pulls away, the riders are on the second one with seats, the amber card floats beside them; then the name and the tagline
 - Says: [slow] [warm] Arrival apps tell you when the next bus is coming. Bunchwatch tells you which one to get on.

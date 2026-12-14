@@ -52,3 +52,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* The demo video labels each moment in its own scenes, so while it records
+   (the demo sets data-video on <html>) the recording bar and chips stay out of frame. */
+html[data-video] [data-testid$="source"],
+html[data-video] [data-testid="replay-chips"] { opacity: 0 !important; }
