@@ -3,7 +3,7 @@
 Bunchwatch warns you when two of the same bus are about to reach your Singapore stop together, and tells you whether to squeeze onto the first one or let the full one go.
 
 - Try it out: https://bunchwatch.projects.ryash.dev?tour=1
-- Video: TODO: upload build/video/video.mp4, paste the link
+- Video: https://youtu.be/02j9f98M1JE
 - Code: https://github.com/ryash072007/bunchwatch
 
 ## Inspiration
