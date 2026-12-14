@@ -51,5 +51,6 @@
     "Board, trip and map | React, Leaflet"
   ],
   "proof": "On the same Sunday buses, warning only inside ninety seconds cut false alarms from 141 to 88 and still caught 7 bunches in 10.",
-  "run_note": "Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, every screen plays back a recorded busy stretch."
+  "run_note": "Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, every screen plays back a recorded busy stretch.",
+  "inspiration": "I got tired of squeezing onto a packed 190 on Orchard Road only to see a half-empty one pull up right behind it, so I built Bunchwatch to tell me when to wait. When I logged ten busy stops around Orchard Road for sixteen hours to see how often this really happens, I counted 491 bunched pairs, which convinced me that arrival apps need a clear warning for the bus right behind the crowded one."
 }

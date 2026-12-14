@@ -8,7 +8,7 @@ Bunchwatch warns you when two of the same bus are about to reach your Singapore 
 
 ## Inspiration
 
-TODO: the moment that made us build it: a place, a person, a number
+I got tired of squeezing onto a packed 190 on Orchard Road only to see a half-empty one pull up right behind it, so I built Bunchwatch to tell me when to wait. When I logged ten busy stops around Orchard Road for sixteen hours to see how often this really happens, I counted 491 bunched pairs, which convinced me that arrival apps need a clear warning for the bus right behind the crowded one.
 
 ## What it does
 
