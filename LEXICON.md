@@ -15,3 +15,4 @@ that came out wrong. Add a row whenever a word is misread.
 | YMCA | Y M C A | |
 | centre | centre | center |
 | one-ninety | one-ninety | 190, one ninety |
+| live | lyve | |
