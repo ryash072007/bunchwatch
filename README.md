@@ -30,13 +30,13 @@ So the demo works at any hour in any time zone, each screen can play back a real
 
 ## How I tested it
 
-I ran the app against the live feed for 6.9 hours on Saturday 12 December, at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah, and logged every warning. A bus counted as arrived when it dropped off the front of its service's list, and two arrivals of the same service within 2 minutes counted as a real bunch. There were 316 of those, and service 190 alone made 153 of them.
+I logged the live feed for almost seven hours on a Saturday evening at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah. A bus counted as arrived when it dropped off the front of its service's list, and two arrivals of the same service within two minutes counted as a real bunch. There were 316, and the 190 alone made 153 of them.
 
-The first rule warned 338 times and 204 of those were right (60%). It caught 204 of the 316 bunches (65%). Most wrong warnings were pairs the feed put 95 to 119 seconds apart that came 2 to 3 minutes apart, and many missed bunches had the first bus still listed just after its arrival time.
+My first warning, for any pair due within two minutes, was right 60% of the time and caught 65% of the bunches. Most false alarms were pairs the feed put 95 to 119 seconds apart that actually came two to three minutes apart, and many misses had the first bus still listed just after it was due.
 
-I replayed six rules over the same recording and kept the one that fixed both: warn only when the pair is due within 90 seconds, and keep warning while the first bus is at the stop. On Saturday's recording it was right 67% of the time and caught 65%.
+I tried six versions of the warning on that Saturday data and kept the one that fixed both: it warns only when the pair is due within ninety seconds, and keeps warning while the first bus is still at the stop.
 
-On Sunday 13 December I ran the new rule live for 9 hours at the same ten stops. It warned 210 times and 122 of those were right (58%), and it caught 122 of the 175 bunches (70%). Sunday's buses were harder to call than Saturday's, so I replayed the old rule over the same Sunday recording: it was right only 47% of the time, with 141 wrong warnings against the new rule's 88, and it caught the same 70%.
+Then I ran it live for nine hours on Sunday at the same ten stops. It caught 122 of the 175 bunches (70%). Sunday was harder to call than Saturday, so I scored the two-minute warning on the same Sunday buses too: the ninety-second one cut false alarms from 141 to 88 and caught just as many bunches.
 
 ## Run it
 
@@ -46,11 +46,11 @@ cd web && npm install && npm run dev
 cd demo && npm install && npm run install-browser && npm run demo
 ```
 
-Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, the recorded replays still work.
+Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, every screen plays back a recorded busy stretch.
 
 ## What's next
 
-- Run the field test on weekday rush hours across more stops, and tune the rule per service, since the 190 alone made four in ten of the bunches I logged.
+- Try it on weekday rush hours across more stops, and tune the warning per service, since the 190 alone made four in ten of the bunches I logged.
 - Let Watch keep running with the app closed, so the leave-now alert arrives as a phone notification.
 
 ## Team

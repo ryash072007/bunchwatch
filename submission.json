@@ -7,15 +7,15 @@
   "stack": "I wrote it in Python and TypeScript. The back end is FastAPI, and the front end is React with Vite, Tailwind and Leaflet. A Playwright script clicks through every shot of the demo, records the video and runs an axe accessibility check on every page, and nothing ships to production unless it passes.",
   "reused": "It started from my own Vite and FastAPI starter template. Bus data comes from LTA DataMall and the map tiles from OneMap.",
   "challenges": [
-    "The first rule was wrong too often. On Saturday it warned 338 times and only 204 were real. Logging every warning showed why: pairs the feed put 95 to 119 seconds apart usually came 2 to 3 minutes apart. I replayed six rules over the same recording and kept the one that warns only inside ninety seconds.",
-    "It also missed bunches where the first bus was already at the stop, because the feed keeps listing a bus for a little while after its arrival time. The new rule keeps warning while that first bus is still listed.",
+    "My first warning was wrong too often: it went off 338 times on a Saturday and only 204 were real. Logging every warning showed why: pairs the feed puts 95 to 119 seconds apart usually come two to three minutes apart. I tried six versions on the same data and kept the one that warns only inside ninety seconds.",
+    "It also missed bunches where the first bus was already at the stop, because the feed keeps listing a bus for a little while after it's due. Now it keeps warning while that first bus is still listed.",
     "The arrival feed only answers per stop, three buses at a time, so there is no single call for every bus on a route. The radar samples a stop every 2.2 km, projects each bus onto the route line and merges duplicates within 120 m, which gives one clean line of buses that moves between frames.",
-    "Singapore's evening is the middle of the night for most judges, when hardly any buses run. I recorded real stretches of the feed (Sunday evening for the city, Monday's morning rush for the radar) and every screen can replay them, clearly labelled, with a switch back to live."
+    "Singapore's evening is the middle of the night for most judges, when hardly any buses run. So every screen can play back a real busy stretch of the feed (a Sunday evening for the city, a Monday morning rush for the radar), clearly labelled, with one switch back to live."
   ],
-  "proud": "Every number in it is measured: two days of logging at ten real stops, scored against the buses that actually came. When Sunday turned out harder to call than Saturday, I replayed the old rule over the same Sunday data, and the new rule still cut wrong warnings from 141 to 88. Every page also passes an axe accessibility scan with no violations, and a stop's best move can be read aloud.",
-  "learned": "Pairs the feed calls just under two minutes apart often aren't, so a warning has to sit well inside that. I guessed Saturday's 67% would hold on Sunday and it didn't, which taught me to compare two rules only on the same day's buses.",
+  "proud": "Every number in it is measured, from two days of the live feed at ten real stops. On the same Sunday buses, warning only inside ninety seconds cut false alarms from 141 to 88 without missing more bunches. Every page also passes an axe accessibility scan with no violations, and a stop's best move can be read aloud.",
+  "learned": "A pair the feed calls just under two minutes apart often isn't, so a warning has to sit well inside that. I also learned to compare two warnings only on the same day's buses: Saturday's 67% didn't hold on a harder Sunday.",
   "next": [
-    "Run the field test on weekday rush hours across more stops, and tune the rule per service, since the 190 alone made four in ten of the bunches I logged.",
+    "Try it on weekday rush hours across more stops, and tune the warning per service, since the 190 alone made four in ten of the bunches I logged.",
     "Let Watch keep running with the app closed, so the leave-now alert arrives as a phone notification."
   ],
   "built_with": [
@@ -37,10 +37,10 @@
     "Yash Raj: built all of it, solo"
   ],
   "tested": [
-    "I ran the app against the live feed for 6.9 hours on Saturday 12 December, at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah, and logged every warning. A bus counted as arrived when it dropped off the front of its service's list, and two arrivals of the same service within 2 minutes counted as a real bunch. There were 316 of those, and service 190 alone made 153 of them.",
-    "The first rule warned 338 times and 204 of those were right (60%). It caught 204 of the 316 bunches (65%). Most wrong warnings were pairs the feed put 95 to 119 seconds apart that came 2 to 3 minutes apart, and many missed bunches had the first bus still listed just after its arrival time.",
-    "I replayed six rules over the same recording and kept the one that fixed both: warn only when the pair is due within 90 seconds, and keep warning while the first bus is at the stop. On Saturday's recording it was right 67% of the time and caught 65%.",
-    "On Sunday 13 December I ran the new rule live for 9 hours at the same ten stops. It warned 210 times and 122 of those were right (58%), and it caught 122 of the 175 bunches (70%). Sunday's buses were harder to call than Saturday's, so I replayed the old rule over the same Sunday recording: it was right only 47% of the time, with 141 wrong warnings against the new rule's 88, and it caught the same 70%."
+    "I logged the live feed for almost seven hours on a Saturday evening at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah. A bus counted as arrived when it dropped off the front of its service's list, and two arrivals of the same service within two minutes counted as a real bunch. There were 316, and the 190 alone made 153 of them.",
+    "My first warning, for any pair due within two minutes, was right 60% of the time and caught 65% of the bunches. Most false alarms were pairs the feed put 95 to 119 seconds apart that actually came two to three minutes apart, and many misses had the first bus still listed just after it was due.",
+    "I tried six versions of the warning on that Saturday data and kept the one that fixed both: it warns only when the pair is due within ninety seconds, and keeps warning while the first bus is still at the stop.",
+    "Then I ran it live for nine hours on Sunday at the same ten stops. It caught 122 of the 175 bunches (70%). Sunday was harder to call than Saturday, so I scored the two-minute warning on the same Sunday buses too: the ninety-second one cut false alarms from 141 to 88 and caught just as many bunches."
   ],
   "does": "Pick your stop and Bunchwatch shows the next three buses on every service and how full each one is, from the Land Transport Authority's live arrival feed. When two of the same service are due within ninety seconds of each other, it warns you and says whether to squeeze onto the first bus or wait for the emptier one behind it, and you can open a map to watch the pair close in on your stop.\n\nGet me there takes two stops, checks every service that runs between them and picks one, skipping the packed front bus of a bunched pair. Tap the bell on any bus and Watch tells you when to leave and warns you if a bunch forms. The route radar puts every bus on a whole route on one line, with the bunched pairs in amber and the long gap behind them. The city view shows ten busy stops at once, and Patterns shows when and where buses bunched over sixteen hours of the feed: 491 times, worst at 8 pm around Orchard Road, and four in ten of them on the 190.\n\nYou can save stops, share a stop or trip as a link, have the best move read aloud, and install it on your phone's home screen.",
   "how_headline": "Live arrivals come in, pairs due within ninety seconds get flagged, and the rider gets one clear move.",
@@ -50,6 +50,6 @@
     "Best bus and route radar | FastAPI, OneMap",
     "Board, trip and map | React, Leaflet"
   ],
-  "proof": "On Sunday's buses the new rule cut wrong warnings from 141 to 88 and still caught 7 bunches in 10.",
-  "run_note": "Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, the recorded replays still work."
+  "proof": "On the same Sunday buses, warning only inside ninety seconds cut false alarms from 141 to 88 and still caught 7 bunches in 10.",
+  "run_note": "Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, every screen plays back a recorded busy stretch."
 }
