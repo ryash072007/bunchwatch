@@ -16,5 +16,9 @@
   },
   "secret_env": {
     "LTA_ACCOUNT_KEY": "lta"
+  },
+  "domains": {
+    "frontend": "bunchwatch.projects.ryash.dev",
+    "backend": "api.bunchwatch.projects.ryash.dev"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "Bunchwatch",
   "one_liner": "Bunchwatch warns you when two of the same bus are about to reach your Singapore stop together, and tells you whether to squeeze onto the first one or let the full one go.",
-  "live_url": "https://hackpilot-bunchwatch.vercel.app",
+  "live_url": "https://bunchwatch.projects.ryash.dev",
   "repo_url": "https://github.com/ryash072007/bunchwatch",
   "how": "Every screen runs on the Land Transport Authority's DataMall. The stop board asks Bus Arrival for the next three buses on each service, with how full each one is and where it is. A FastAPI back end turns that into cards, and flags a pair of the same service due within ninety seconds of each other as a bunch. The same back end works out which bus to take between two stops: it walks the route lists from BusRoutes (605 services, about 27,000 rows), adds the wait, the ride and a cost for a packed bus, and skips the front bus of a bunched pair when the one behind is emptier.\n\nThe route radar asks for arrivals at a stop about every 2.2 km along a route, snaps each bus's position onto the route line, merges sightings within 120 m into one bus, and measures the gap between neighbours. The city view and the Patterns page come from the same arrivals, logged over two days at ten busy stops around Orchard Road, Dhoby Ghaut and Bras Basah. Maps are Leaflet on OneMap's tiles.\n\nSo the demo works at any hour in any time zone, each screen can play back a real recorded stretch of the feed, labelled with when it was recorded, and one switch puts it back on the live feed.",
   "stack": "I wrote it in Python and TypeScript. The back end is FastAPI, and the front end is React with Vite, Tailwind and Leaflet. A Playwright script clicks through every shot of the demo, records the video and runs an axe accessibility check on every page, and nothing ships to production unless it passes.",
@@ -52,5 +52,6 @@
   ],
   "proof": "On the same Sunday buses, warning only inside ninety seconds cut false alarms from 141 to 88 and still caught 7 bunches in 10.",
   "run_note": "Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, every screen plays back a recorded busy stretch.",
-  "inspiration": "I got tired of squeezing onto a packed 190 on Orchard Road only to see a half-empty one pull up right behind it, so I built Bunchwatch to tell me when to wait. When I logged ten busy stops around Orchard Road for sixteen hours to see how often this really happens, I counted 491 bunched pairs, which convinced me that arrival apps need a clear warning for the bus right behind the crowded one."
+  "inspiration": "I got tired of squeezing onto a packed 190 on Orchard Road only to see a half-empty one pull up right behind it, so I built Bunchwatch to tell me when to wait. When I logged ten busy stops around Orchard Road for sixteen hours to see how often this really happens, I counted 491 bunched pairs, which convinced me that arrival apps need a clear warning for the bus right behind the crowded one.",
+  "video_title": "Bunchwatch: which bus to take when two arrive at once"
 }
