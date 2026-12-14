@@ -68,7 +68,7 @@ or tested: that story lives in this shot, the README and the write-up.
 ## Shot 10: What we changed
 - Does: cuts to a slide that is only in the video, never in the app (`demo/slides/changed.html`, filled from `fieldtest/results.json`)
 - Shows: the first run and the second run side by side: warnings that were right and bunches caught, and the one change between them
-- Says: [slow] [serious] Here's the catch. My first rule was wrong too often, so now it only gives you a warning inside ninety seconds. On Sunday's buses, that cut the wrong warnings from one hundred forty-one, down to eighty-eight.
+- Says: [slow] [serious] Here's the catch. My first rule cried wolf too often, so now it only warns inside ninety seconds. On the same buses, that's over a third fewer false alarms, it still catches seven bunches in ten, and I'm not stopping there.
 
 ## Shot 11: Close
 - Does: back on the stop board, flips Replay to Live
