@@ -126,10 +126,27 @@ export function Legend({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted" data-testid="legend">{children}</div>;
 }
 
-export function Key({ color, label, bar = false }: { color: string; label: string; bar?: boolean }) {
+export function Key({
+  color,
+  label,
+  bar = false,
+  shape = "circle",
+}: {
+  color: string;
+  label: string;
+  bar?: boolean;
+  shape?: "circle" | "square" | "diamond";
+}) {
+  const cls = bar
+    ? "inline-block h-1.5 w-5 rounded"
+    : shape === "square"
+      ? "inline-block size-2.5 rounded-[2px]"
+      : shape === "diamond"
+        ? "inline-block size-2.5 rotate-45 rounded-[1px]"
+        : "inline-block size-2.5 rounded-full";
   return (
     <span className="inline-flex items-center gap-1.5">
-      <i className={bar ? "inline-block h-1.5 w-5 rounded" : "inline-block size-2.5 rounded-full"} style={{ background: color }} />
+      <i className={cls} style={{ background: color }} />
       {label}
     </span>
   );

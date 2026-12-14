@@ -168,7 +168,7 @@ test.describe("Demo", () => {
   });
 
   shot(7, "Every bus on the route", async () => {
-    await page.goto("/radar?svc=190&dir=2&pause=1"); // held on the busiest recorded moment
+    await page.goto("/radar?svc=190&dir=1&pause=1"); // held on the busiest recorded moment
     await expect(page.getByTestId("route-line")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("route-map")).toBeVisible();
     await expect(page.getByTestId("route-bus").first()).toBeVisible();
@@ -327,7 +327,7 @@ test.describe("Tour", () => {
   });
 
   test("Accessibility: no axe violations on any page", async () => {
-    for (const path of ["/", "/trip?from=08041&to=09022", "/board?stop=08041", "/radar?svc=190&dir=2&pause=1", "/city", "/patterns"]) {
+    for (const path of ["/", "/trip?from=08041&to=09022", "/board?stop=08041", "/radar?svc=190&dir=1&pause=1", "/city", "/patterns"]) {
       await tp.goto(path + (path.includes("?") ? "&" : "?") + "tour=0");
       await tp.locator("main").first().waitFor();
       await tp.waitForTimeout(2500);

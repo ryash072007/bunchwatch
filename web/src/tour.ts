@@ -45,11 +45,11 @@ export const TOUR_STEPS: TourStep[] = [
     body: "Going from YMCA to Orchard? Tap Orchard Stn. Bunchwatch checks every bus between the two and picks the one to take, skipping the first of a bunched pair when the one behind has more room.",
   },
   {
-    path: "/radar?svc=190&dir=2&pause=1",
+    path: "/radar?svc=190&dir=1&pause=1",
     target: '[data-testid="radar-pair-focus"]',
     place: "left",
     title: "Every bus on the route",
-    body: "The whole 190 route, replayed. Each dot is a bus, coloured by how full it is, and the amber stretches are buses bunched together. Tap a pair to find it on the map.",
+    body: "The whole 190 route on Monday morning's rush, replayed. Each dot is a bus, coloured by how full it is, and the amber stretches are buses bunched together. Tap a pair to find it on the map.",
   },
   {
     path: "/city",

@@ -39,6 +39,18 @@ export function RouteLine({
     label.set(i, { row, x: xi, anchor });
   }
   const named = new Set([...label.keys()].map((i) => stops[i].code));
+  // Gap labels for bunched pairs that sit close together step up a row, so they never overlap.
+  const labelY = new Map<number, number>();
+  let lastBunchX = -1e9;
+  let row = 0;
+  buses.forEach((b, i) => {
+    const a = buses[i + 1];
+    if (!a || !b.bunched) return;
+    const mid = (x(b.km) + x(a.km)) / 2;
+    row = mid - lastBunchX < 48 ? row + 1 : 0;
+    lastBunchX = mid;
+    labelY.set(b.id, Y - 34 - row * 16);
+  });
   // A bus right on the tail of the one ahead is drawn a little higher, so both show.
   const lift = new Map<number, number>();
   buses.forEach((b, i) => {
@@ -93,7 +105,7 @@ export function RouteLine({
               <line x1={x1} x2={x2} y1={Y} y2={Y} stroke="var(--elevated)" strokeWidth="10" strokeLinecap="round" opacity=".9">
                 <animate attributeName="opacity" values=".45;1;.45" dur="1.6s" repeatCount="indefinite" />
               </line>
-              <text x={(x1 + x2) / 2} y={Y - 34} textAnchor="middle" className="fill-[var(--elevated)] font-mono text-[14px] font-bold">
+              <text x={(x1 + x2) / 2} y={labelY.get(b.id) ?? Y - 34} textAnchor="middle" className="fill-[var(--elevated)] font-mono text-[14px] font-bold">
                 {gapWords(b.gap_ahead_s)}
               </text>
             </g>

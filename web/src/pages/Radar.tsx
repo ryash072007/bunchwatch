@@ -82,7 +82,7 @@ export function Radar() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const svc = params.get("svc") ?? "190";
-  const direction = params.get("dir") ?? "2";
+  const direction = params.get("dir") ?? "1";
   const [live, setLive] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
   // ?pause=1 opens the replay held on its busiest moment (the tour and the video use it).
@@ -133,7 +133,7 @@ export function Radar() {
             className="hp-chip font-mono"
             data-on={s === svc ? "true" : "false"}
             data-testid={`svc-chip-${s}`}
-            onClick={() => pick(s, s === "190" || s === "65" ? "2" : "1")}
+            onClick={() => pick(s, "1")}
           >
             {s}
           </button>
@@ -241,9 +241,9 @@ export function Radar() {
             <div className="px-2 pt-1">
               <Legend>
                 <span>Each dot is a bus:</span>
-                <Key color="var(--safe)" label="● seats" />
-                <Key color="var(--elevated)" label="■ standing" />
-                <Key color="var(--critical)" label="◆ packed" />
+                <Key color="var(--safe)" label="seats" />
+                <Key color="var(--elevated)" shape="square" label="standing" />
+                <Key color="var(--critical)" shape="diamond" label="packed" />
                 <Key color="var(--elevated)" bar label="two buses running together" />
                 <span>Numbers are the time between buses. Tap a stop to see its board.</span>
               </Legend>
