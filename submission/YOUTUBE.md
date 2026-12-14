@@ -21,6 +21,4 @@ Chapters:
 0:18 Bunchwatch
 0:46 The whole route
 1:09 Does it work
-
-Music generated with MusicGen (Meta).
 ```

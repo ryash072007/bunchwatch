@@ -58,7 +58,3 @@ Set `LTA_ACCOUNT_KEY` (a free LTA DataMall key) for the live feed. Without it, e
 ## Team
 
 - Yash Raj: built all of it, solo
-
-## Credits
-
-- Music generated with MusicGen (Meta).
